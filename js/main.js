@@ -52,6 +52,45 @@
     }
   }
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function svgIcon(shapes) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    shapes.forEach(function (s) {
+      var n = document.createElementNS(SVG_NS, s.tag);
+      Object.keys(s.attrs).forEach(function (k) { n.setAttribute(k, s.attrs[k]); });
+      svg.appendChild(n);
+    });
+    return svg;
+  }
+
+  var ICONS = {
+    facebook: [
+      { tag: "path", attrs: { fill: "currentColor", d: "M13.6 21v-8h2.7l.5-3.2h-3.2V7.9c0-.9.4-1.7 1.8-1.7H17V3.4c-.3 0-1.3-.2-2.5-.2-2.5 0-4.1 1.5-4.1 4.2v2.4H7.7V13h2.7v8h3.2z" } }
+    ],
+    instagram: [
+      { tag: "rect", attrs: { x: "3.5", y: "3.5", width: "17", height: "17", rx: "5", fill: "none", stroke: "currentColor", "stroke-width": "2" } },
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "4", fill: "none", stroke: "currentColor", "stroke-width": "2" } },
+      { tag: "circle", attrs: { cx: "17.2", cy: "6.8", r: "1.2", fill: "currentColor" } }
+    ]
+  };
+
+  function renderSocial(profile) {
+    var box = document.getElementById("social");
+    var items = [
+      { key: "facebook", url: profile.facebookUrl, label: "Facebook" },
+      { key: "instagram", url: profile.instagramUrl, label: "Instagram" }
+    ].filter(function (i) { return i.url && /^https:\/\//.test(i.url); });
+    box.textContent = "";
+    items.forEach(function (i) {
+      var a = el("a", { attrs: { href: i.url, target: "_blank", rel: "noopener", "aria-label": i.label, title: i.label } });
+      a.appendChild(svgIcon(ICONS[i.key]));
+      box.appendChild(a);
+    });
+    box.hidden = !items.length;
+  }
+
   // ---------- 各區塊 ----------
   function renderHero(profile) {
     requireFields(profile, ["name"], "profile.json");
@@ -60,6 +99,7 @@
     document.getElementById("hero-tagline").textContent = profile.tagline || "";
     document.getElementById("brand").textContent = profile.studioName || profile.name;
     document.getElementById("footer-text").textContent = profile.footer || "";
+    renderSocial(profile);
     var fig = document.getElementById("hero-photo");
     if (profile.heroPhoto && isSafeUrl(profile.heroPhoto)) {
       fig.textContent = "";
