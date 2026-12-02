@@ -97,6 +97,12 @@ a { color: var(--accent); }
 .video-frame { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+/* 現場照片 */
+.gallery { column-count: 2; column-gap: 16px; }
+.gallery figure { margin: 0 0 16px; break-inside: avoid; background: var(--bg-card); }
+.gallery img { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) { .gallery { column-count: 1; } }
+
 /* 演出 */
 .show-list { list-style: none; margin: 0 0 24px; padding: 0; }
 .show-list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; gap: 16px; flex-wrap: wrap; }

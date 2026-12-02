@@ -231,6 +231,26 @@
     container.appendChild(wrap);
   }
 
+  function renderPhotos(container, photos) {
+    if (!Array.isArray(photos)) throw new Error("photos.json 必須是清單 [ ]");
+    if (!photos.length) {
+      container.closest("section").hidden = true;
+      return;
+    }
+    container.textContent = "";
+    var box = el("div", { cls: "gallery" });
+    photos.forEach(function (p, i) {
+      requireFields(p, ["src"], "photos.json 第 " + (i + 1) + " 筆");
+      if (!isSafeUrl(p.src)) throw new Error("photos.json 第 " + (i + 1) + " 筆的 src 路徑不正確");
+      var fig = el("figure", null, [
+        el("img", { attrs: { src: p.src, alt: p.alt || "現場照片", loading: "lazy" } })
+      ]);
+      if (p.caption) fig.appendChild(el("figcaption", { cls: "note", text: p.caption }));
+      box.appendChild(fig);
+    });
+    container.appendChild(box);
+  }
+
   function renderShows(container, shows) {
     if (!Array.isArray(shows)) throw new Error("shows.json 必須是清單 [ ]");
     if (!shows.length) return showEmpty(container, "目前沒有公開的演出場次。");
@@ -293,9 +313,10 @@
     loadJSON("content/awards.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/works.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/shows.json").catch(function (e) { return { __error: e.message }; }),
-    loadJSON("content/services.json").catch(function (e) { return { __error: e.message }; })
+    loadJSON("content/services.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/photos.json").catch(function (e) { return { __error: e.message }; })
   ]).then(function (r) {
-    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4];
+    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4], photos = r[5];
     var ids = {
       hero: document.getElementById("hero"),
       about: document.getElementById("about-body"),
@@ -323,6 +344,10 @@
     guard("services-body", function (c) {
       if (services.__error) throw new Error(services.__error);
       renderServices(c, services, profile);
+    });
+    guard("photos-body", function (c) {
+      if (photos.__error) throw new Error(photos.__error);
+      renderPhotos(c, photos);
     });
     guard("shows-body", function (c) {
       if (shows.__error) throw new Error(shows.__error);
