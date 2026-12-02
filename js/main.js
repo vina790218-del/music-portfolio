@@ -58,7 +58,7 @@
     document.getElementById("hero-name").textContent = profile.name;
     document.getElementById("hero-role").textContent = profile.role || "";
     document.getElementById("hero-tagline").textContent = profile.tagline || "";
-    document.getElementById("brand").textContent = profile.name;
+    document.getElementById("brand").textContent = profile.studioName || profile.name;
     document.getElementById("footer-text").textContent = profile.footer || "";
     var fig = document.getElementById("hero-photo");
     if (profile.heroPhoto && isSafeUrl(profile.heroPhoto)) {
