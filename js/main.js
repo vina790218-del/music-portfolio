@@ -60,6 +60,12 @@
     document.getElementById("hero-tagline").textContent = profile.tagline || "";
     document.getElementById("brand").textContent = profile.name;
     document.getElementById("footer-text").textContent = profile.footer || "";
+    var fig = document.getElementById("hero-photo");
+    if (profile.heroPhoto && isSafeUrl(profile.heroPhoto)) {
+      fig.textContent = "";
+      fig.appendChild(el("img", { attrs: { src: profile.heroPhoto, alt: profile.heroPhotoAlt || profile.name } }));
+      fig.hidden = false;
+    }
   }
 
   function renderAwards(container, awards) {
