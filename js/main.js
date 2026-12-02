@@ -266,7 +266,45 @@
     container.appendChild(el("a", { cls: "button", text: "詢問編曲", attrs: { href: "#contact" } }));
   }
 
-  function renderVideos(container, profile) {
+  function renderVideoList(container, videos, profile) {
+    container.textContent = "";
+    var grid = el("div", { cls: "video-grid" });
+    videos.forEach(function (v, i) {
+      requireFields(v, ["youtubeId"], "videos.json 第 " + (i + 1) + " 筆");
+      if (!/^[\w-]{11}$/.test(v.youtubeId)) throw new Error("videos.json 第 " + (i + 1) + " 筆的 youtubeId 格式不對（應為 11 個字元）");
+      var title = v.title || "YouTube 影片";
+      var btn = el("button", { cls: "video-thumb", attrs: { type: "button", "aria-label": "播放：" + title } }, [
+        el("img", { attrs: { src: "https://i.ytimg.com/vi/" + v.youtubeId + "/hqdefault.jpg", alt: "", loading: "lazy" } }),
+        el("span", { cls: "play", attrs: { "aria-hidden": "true" } })
+      ]);
+      var frame = el("div", { cls: "video-frame" }, [btn]);
+      btn.addEventListener("click", function () {
+        var iframe = el("iframe", {
+          attrs: {
+            src: "https://www.youtube-nocookie.com/embed/" + v.youtubeId + "?autoplay=1&rel=0",
+            title: title,
+            allow: "autoplay; accelerometer; encrypted-media; picture-in-picture; fullscreen",
+            allowfullscreen: ""
+          }
+        });
+        frame.textContent = "";
+        frame.appendChild(iframe);
+      });
+      grid.appendChild(el("figure", { cls: "video-card" }, [
+        frame,
+        el("figcaption", { text: title })
+      ]));
+    });
+    container.appendChild(grid);
+    if (profile.youtubeChannelUrl && isSafeUrl(profile.youtubeChannelUrl)) {
+      container.appendChild(el("p", { cls: "note" }, [
+        el("a", { text: "前往 YouTube 頻道", attrs: { href: profile.youtubeChannelUrl, target: "_blank", rel: "noopener" } })
+      ]));
+    }
+  }
+
+  function renderVideos(container, profile, videos) {
+    if (Array.isArray(videos) && videos.length) return renderVideoList(container, videos, profile);
     var id = (profile.youtubeChannelId || "").trim();
     if (!id) {
       container.textContent = "";
@@ -411,9 +449,10 @@
     loadJSON("content/shows.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/services.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/photos.json").catch(function (e) { return { __error: e.message }; }),
-    loadJSON("content/resume.json").catch(function (e) { return { __error: e.message }; })
+    loadJSON("content/resume.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/videos.json").catch(function (e) { return { __error: e.message }; })
   ]).then(function (r) {
-    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4], photos = r[5], resume = r[6];
+    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4], photos = r[5], resume = r[6], videos = r[7];
     var ids = {
       hero: document.getElementById("hero"),
       about: document.getElementById("about-body"),
@@ -426,7 +465,10 @@
     } else {
       try { renderHero(profile); } catch (e) { showError(ids.hero, e.message); }
       guard("about-body", function (c) { renderAbout(c, profile); });
-      guard("videos-body", function (c) { renderVideos(c, profile); });
+      guard("videos-body", function (c) {
+        if (videos.__error) throw new Error(videos.__error);
+        renderVideos(c, profile, videos);
+      });
       guard("contact-body", function (c) { renderContact(c, profile); });
     }
 

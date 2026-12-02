@@ -50,6 +50,14 @@
 
 每一組有標題和一串文字，照順序顯示。新增一組就複製一整個 `{ ... }`，記得組與組之間要有逗號。
 
+## videos.json（影片）
+
+```json
+{ "youtubeId": "4Uqrfjiu0vM", "title": "顯示在影片下方的標題", "channel": "上傳頻道名稱（可留空）" }
+```
+
+`youtubeId` 是 YouTube 網址裡 `v=` 後面那 11 個字元，例如 `https://www.youtube.com/watch?v=4Uqrfjiu0vM` 的 `4Uqrfjiu0vM`。注意大寫 I 和小寫 l 很像，最好直接從網址複製，不要看圖抄。網頁上會先顯示縮圖，點了才載入播放。
+
 ## photos.json（照片）
 
 ```json

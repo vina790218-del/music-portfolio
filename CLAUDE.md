@@ -17,6 +17,7 @@
 | `content/services.json` | 素人編曲服務（方案與流程，不公開價格） |
 | `content/shows.json` | 演出行程（過期的會自動收進「過往演出」） |
 | `content/photos.json` | 照片區 |
+| `content/videos.json` | 影片區（YouTube 影片代碼與標題）。影片代碼要從網址複製，大寫 I 和小寫 l 容易看錯；可用 `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=代碼&format=json` 確認代碼有效 |
 
 各欄位的寫法與範例都在 `content/README.md`，修改前先讀它。
 
