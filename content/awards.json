@@ -1,18 +1,20 @@
 [
   {
     "year": "2021",
-    "award": "金曲獎",
+    "award": "第32屆金曲獎",
     "category": "最佳編曲人獎",
-    "work": "",
+    "work": "鄭興《戀物癖（眼淚博物館）》",
     "result": "入圍",
-    "verified": false
+    "verified": true,
+    "photo": "media/photos/gma-2021-trophy.jpg",
+    "photoAlt": "2021 金曲獎最佳編曲人獎入圍獎座，刻有蔡侑良與《戀物癖（眼淚博物館）》"
   },
   {
     "year": "",
     "award": "金曲獎、金音獎",
     "category": "",
     "work": "",
-    "result": "多次入圍",
+    "result": "多次入圍，詳見下方音樂經歷",
     "verified": false
   }
 ]

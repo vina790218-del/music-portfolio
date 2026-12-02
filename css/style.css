@@ -77,6 +77,18 @@ a { color: var(--accent); }
 .award-year { color: var(--accent); font-weight: 700; min-width: 4.5em; }
 .badge { font-size: .75rem; padding: 1px 8px; border: 1px solid var(--muted); color: var(--muted); border-radius: 20px; }
 
+.award-grid { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 40px; align-items: start; }
+.award-photo { margin: 0; }
+.award-photo img { display: block; width: 100%; height: auto; border-radius: 2px; }
+@media (max-width: 720px) { .award-grid { grid-template-columns: 1fr; gap: 24px; } .award-photo { max-width: 260px; } }
+
+/* 音樂經歷 */
+.resume-group { margin-bottom: 40px; }
+.resume-group h3 { color: var(--accent); font-size: 1.1rem; letter-spacing: .08em; margin: 0 0 12px; }
+.resume-list { list-style: none; margin: 0; padding: 0; }
+.resume-list li { padding: 10px 0 10px 18px; border-bottom: 1px solid var(--line); position: relative; max-width: 52em; }
+.resume-list li::before { content: ""; position: absolute; left: 0; top: 1.15em; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+
 /* 作品 */
 .works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
 .work { background: var(--bg-card); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }

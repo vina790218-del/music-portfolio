@@ -72,7 +72,9 @@
     if (!Array.isArray(awards)) throw new Error("awards.json 必須是清單 [ ]");
     if (!awards.length) return showEmpty(container, "整理中。");
     var list = el("ul", { cls: "award-list" });
+    var photo = null;
     awards.forEach(function (a, i) {
+      if (!photo && a.photo && isSafeUrl(a.photo)) photo = a;
       requireFields(a, ["award"], "awards.json 第 " + (i + 1) + " 筆");
       var detail = [a.award, a.category, a.work ? "《" + a.work + "》" : "", a.result]
         .filter(Boolean).join("　");
@@ -84,7 +86,30 @@
       list.appendChild(li);
     });
     container.textContent = "";
-    container.appendChild(list);
+    if (photo) {
+      var grid = el("div", { cls: "award-grid" }, [
+        el("figure", { cls: "award-photo" }, [
+          el("img", { attrs: { src: photo.photo, alt: photo.photoAlt || photo.award, loading: "lazy" } })
+        ]),
+        list
+      ]);
+      container.appendChild(grid);
+    } else {
+      container.appendChild(list);
+    }
+  }
+
+  function renderResume(container, resume) {
+    if (!resume || !Array.isArray(resume.groups)) throw new Error("resume.json 必須有 groups 清單");
+    if (!resume.groups.length) return showEmpty(container, "整理中。");
+    container.textContent = "";
+    resume.groups.forEach(function (g, i) {
+      requireFields(g, ["title"], "resume.json 第 " + (i + 1) + " 組");
+      if (!Array.isArray(g.items)) throw new Error("resume.json 第 " + (i + 1) + " 組的 items 必須是清單 [ ]");
+      var ul = el("ul", { cls: "resume-list" });
+      g.items.forEach(function (t) { ul.appendChild(el("li", { text: t })); });
+      container.appendChild(el("div", { cls: "resume-group" }, [el("h3", { text: g.title }), ul]));
+    });
   }
 
   function renderWorks(container, works) {
@@ -320,9 +345,10 @@
     loadJSON("content/works.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/shows.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/services.json").catch(function (e) { return { __error: e.message }; }),
-    loadJSON("content/photos.json").catch(function (e) { return { __error: e.message }; })
+    loadJSON("content/photos.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/resume.json").catch(function (e) { return { __error: e.message }; })
   ]).then(function (r) {
-    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4], photos = r[5];
+    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4], photos = r[5], resume = r[6];
     var ids = {
       hero: document.getElementById("hero"),
       about: document.getElementById("about-body"),
@@ -342,6 +368,10 @@
     guard("awards-body", function (c) {
       if (awards.__error) throw new Error(awards.__error);
       renderAwards(c, awards);
+    });
+    guard("resume-body", function (c) {
+      if (resume.__error) throw new Error(resume.__error);
+      renderResume(c, resume);
     });
     guard("works-body", function (c) {
       if (works.__error) throw new Error(works.__error);
