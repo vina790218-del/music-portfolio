@@ -1,0 +1,332 @@
+(function () {
+  "use strict";
+
+  // ---------- 小工具 ----------
+  function el(tag, opts, children) {
+    var node = document.createElement(tag);
+    opts = opts || {};
+    if (opts.text != null) node.textContent = opts.text;
+    if (opts.cls) node.className = opts.cls;
+    if (opts.attrs) {
+      Object.keys(opts.attrs).forEach(function (k) { node.setAttribute(k, opts.attrs[k]); });
+    }
+    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+
+  function loadJSON(path) {
+    return fetch(path, { cache: "no-cache" }).then(function (res) {
+      if (!res.ok) throw new Error("讀不到 " + path + "（" + res.status + "）");
+      return res.json().catch(function () {
+        throw new Error(path + " 的格式有誤，請檢查逗號與引號");
+      });
+    });
+  }
+
+  function isSafeUrl(url) {
+    return /^(https?:\/\/|mailto:|media\/)/.test(url);
+  }
+
+  function showError(container, message) {
+    container.textContent = "";
+    container.appendChild(el("p", { cls: "error", text: "這個區塊無法顯示：" + message }));
+  }
+
+  function showEmpty(container, message) {
+    container.textContent = "";
+    container.appendChild(el("p", { cls: "empty", text: message }));
+  }
+
+  function requireFields(item, fields, label) {
+    fields.forEach(function (f) {
+      if (!item[f]) throw new Error(label + " 缺少必填欄位「" + f + "」");
+    });
+  }
+
+  function guard(containerId, fn) {
+    var container = document.getElementById(containerId);
+    try {
+      fn(container);
+    } catch (e) {
+      showError(container, e.message);
+    }
+  }
+
+  // ---------- 各區塊 ----------
+  function renderHero(profile) {
+    requireFields(profile, ["name"], "profile.json");
+    document.getElementById("hero-name").textContent = profile.name;
+    document.getElementById("hero-role").textContent = profile.role || "";
+    document.getElementById("hero-tagline").textContent = profile.tagline || "";
+    document.getElementById("brand").textContent = profile.name;
+    document.getElementById("footer-text").textContent = profile.footer || "";
+  }
+
+  function renderAwards(container, awards) {
+    if (!Array.isArray(awards)) throw new Error("awards.json 必須是清單 [ ]");
+    if (!awards.length) return showEmpty(container, "整理中。");
+    var list = el("ul", { cls: "award-list" });
+    awards.forEach(function (a, i) {
+      requireFields(a, ["award"], "awards.json 第 " + (i + 1) + " 筆");
+      var detail = [a.award, a.category, a.work ? "《" + a.work + "》" : "", a.result]
+        .filter(Boolean).join("　");
+      var li = el("li", null, [
+        el("span", { cls: "award-year", text: a.year || "—" }),
+        el("span", { text: detail }),
+        a.verified ? null : el("span", { cls: "badge", text: "待確認" })
+      ]);
+      list.appendChild(li);
+    });
+    container.textContent = "";
+    container.appendChild(list);
+  }
+
+  function renderWorks(container, works) {
+    if (!Array.isArray(works)) throw new Error("works.json 必須是清單 [ ]");
+    if (!works.length) {
+      container.classList.remove("works-grid");
+      return showEmpty(container, "作品整理中，很快更新。");
+    }
+    container.textContent = "";
+    works.forEach(function (w, i) {
+      requireFields(w, ["title"], "works.json 第 " + (i + 1) + " 筆");
+      var info = el("div", { cls: "work-info" });
+      info.appendChild(el("h3", { text: w.title }));
+      var meta = [w.artist, w.year].filter(Boolean).join("・");
+      if (meta) info.appendChild(el("p", { cls: "work-meta", text: meta }));
+      if (Array.isArray(w.roles) && w.roles.length) {
+        var tags = el("div", { cls: "tags" });
+        w.roles.forEach(function (r) { tags.appendChild(el("span", { cls: "tag", text: r })); });
+        info.appendChild(tags);
+      }
+      if (w.description) info.appendChild(el("p", { text: w.description }));
+      if (w.audio && isSafeUrl(w.audio)) {
+        info.appendChild(el("audio", { attrs: { controls: "", preload: "none", src: w.audio } }));
+      }
+      if (w.youtubeId && /^[\w-]{11}$/.test(w.youtubeId)) {
+        var link = el("a", {
+          text: "在 YouTube 觀看",
+          attrs: { href: "https://www.youtube.com/watch?v=" + w.youtubeId, target: "_blank", rel: "noopener" }
+        });
+        info.appendChild(el("p", { cls: "work-links" }, [link]));
+      }
+      var card = el("article", { cls: "work" });
+      if (w.cover && isSafeUrl(w.cover)) {
+        card.appendChild(el("img", { attrs: { src: w.cover, alt: w.title + " 封面", loading: "lazy" } }));
+      }
+      card.appendChild(info);
+      container.appendChild(card);
+    });
+
+    // 一次只播一首
+    container.addEventListener("play", function (e) {
+      container.querySelectorAll("audio").forEach(function (a) {
+        if (a !== e.target) a.pause();
+      });
+    }, true);
+  }
+
+  function renderServices(container, services, profile) {
+    if (!services || Array.isArray(services) || typeof services !== "object") {
+      throw new Error("services.json 必須是 { } 物件");
+    }
+    var plans = services.plans || [];
+    var steps = services.steps || [];
+    if (!Array.isArray(plans) || !Array.isArray(steps)) {
+      throw new Error("services.json 的 plans 與 steps 必須是清單 [ ]");
+    }
+    container.textContent = "";
+    if (!services.intro && !plans.length && !steps.length) {
+      container.appendChild(el("p", { cls: "empty", text: "服務內容整理中，歡迎直接來信或用 LINE 詢問。" }));
+    } else {
+      if (services.intro) container.appendChild(el("p", { cls: "service-intro", text: services.intro }));
+      if (plans.length) {
+        var grid = el("div", { cls: "plan-grid" });
+        plans.forEach(function (p, i) {
+          requireFields(p, ["name"], "services.json 方案第 " + (i + 1) + " 筆");
+          var card = el("article", { cls: "plan" }, [el("h3", { text: p.name })]);
+          if (p.description) card.appendChild(el("p", { text: p.description }));
+          if (Array.isArray(p.includes) && p.includes.length) {
+            var ul = el("ul");
+            p.includes.forEach(function (t) { ul.appendChild(el("li", { text: t })); });
+            card.appendChild(ul);
+          }
+          grid.appendChild(card);
+        });
+        container.appendChild(grid);
+      }
+      if (steps.length) {
+        var ol = el("ol", { cls: "steps" });
+        steps.forEach(function (s, i) {
+          requireFields(s, ["title"], "services.json 流程第 " + (i + 1) + " 筆");
+          var li = el("li", null, [el("strong", { text: s.title })]);
+          if (s.description) li.appendChild(el("span", { text: s.description }));
+          ol.appendChild(li);
+        });
+        container.appendChild(ol);
+      }
+    }
+    container.appendChild(el("p", { cls: "price-note", text: "價格依歌曲內容報價，請來信或用 LINE 詢問。" }));
+    container.appendChild(el("a", { cls: "button", text: "詢問編曲", attrs: { href: "#contact" } }));
+  }
+
+  function renderVideos(container, profile) {
+    var id = (profile.youtubeChannelId || "").trim();
+    if (!id) {
+      container.textContent = "";
+      if (profile.youtubeChannelUrl && isSafeUrl(profile.youtubeChannelUrl)) {
+        container.appendChild(el("p", { text: "影片都放在 YouTube 頻道，歡迎前往觀看。" }));
+        container.appendChild(el("a", {
+          cls: "button", text: "前往 YouTube 頻道",
+          attrs: { href: profile.youtubeChannelUrl, target: "_blank", rel: "noopener" }
+        }));
+        return;
+      }
+      return showEmpty(container, "影片整理中，很快更新。");
+    }
+    if (!/^UC[\w-]{22}$/.test(id)) throw new Error("youtubeChannelId 格式不對，應為 UC 開頭、共 24 個字元");
+    container.textContent = "";
+    var frame = el("div", { cls: "video-frame" }, [
+      el("iframe", {
+        attrs: {
+          src: "https://www.youtube-nocookie.com/embed/videoseries?list=UU" + id.slice(2),
+          title: "YouTube 最新影片",
+          allow: "accelerometer; encrypted-media; picture-in-picture; fullscreen",
+          allowfullscreen: "",
+          loading: "lazy"
+        }
+      })
+    ]);
+    container.appendChild(frame);
+    if (profile.youtubeChannelUrl && isSafeUrl(profile.youtubeChannelUrl)) {
+      container.appendChild(el("p", { cls: "note" }, [
+        el("a", { text: "前往 YouTube 頻道", attrs: { href: profile.youtubeChannelUrl, target: "_blank", rel: "noopener" } })
+      ]));
+    }
+  }
+
+  function renderAbout(container, profile) {
+    var paras = Array.isArray(profile.about) ? profile.about : [];
+    if (!paras.length) return showEmpty(container, "整理中。");
+    container.textContent = "";
+    var box = el("div", { cls: "about-text" });
+    if (profile.studioName) {
+      box.appendChild(el("p", { cls: "studio-name", text: profile.studioName }));
+      if (profile.studioNameEn) box.appendChild(el("p", { cls: "studio-name-en", text: profile.studioNameEn }));
+    }
+    paras.forEach(function (p) { box.appendChild(el("p", { text: p })); });
+    if (profile.spotifyUrl && isSafeUrl(profile.spotifyUrl)) {
+      box.appendChild(el("a", {
+        cls: "button ghost", text: "作品連結（Spotify）",
+        attrs: { href: profile.spotifyUrl, target: "_blank", rel: "noopener" }
+      }));
+    }
+    var wrap = el("div", { cls: "about-grid" });
+    if (profile.portrait && isSafeUrl(profile.portrait)) {
+      wrap.appendChild(el("figure", { cls: "portrait" }, [
+        el("img", { attrs: { src: profile.portrait, alt: profile.portraitAlt || profile.name, loading: "lazy" } })
+      ]));
+    }
+    wrap.appendChild(box);
+    container.appendChild(wrap);
+  }
+
+  function renderShows(container, shows) {
+    if (!Array.isArray(shows)) throw new Error("shows.json 必須是清單 [ ]");
+    if (!shows.length) return showEmpty(container, "目前沒有公開的演出場次。");
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var upcoming = [], past = [];
+    shows.forEach(function (s, i) {
+      requireFields(s, ["date", "title"], "shows.json 第 " + (i + 1) + " 筆");
+      var d = new Date(s.date + "T00:00:00");
+      if (isNaN(d.getTime())) throw new Error("shows.json 第 " + (i + 1) + " 筆的日期格式要是 2027-03-20");
+      (d >= today ? upcoming : past).push({ d: d, s: s });
+    });
+    upcoming.sort(function (a, b) { return a.d - b.d; });
+    past.sort(function (a, b) { return b.d - a.d; });
+
+    function buildList(items) {
+      var ul = el("ul", { cls: "show-list" });
+      items.forEach(function (it) {
+        var title = it.s.url && isSafeUrl(it.s.url)
+          ? el("a", { text: it.s.title, attrs: { href: it.s.url, target: "_blank", rel: "noopener" } })
+          : el("span", { text: it.s.title });
+        ul.appendChild(el("li", null, [
+          el("span", { cls: "show-date", text: it.s.date }),
+          title,
+          it.s.venue ? el("span", { cls: "note", text: it.s.venue }) : null
+        ]));
+      });
+      return ul;
+    }
+
+    container.textContent = "";
+    if (upcoming.length) container.appendChild(buildList(upcoming));
+    else container.appendChild(el("p", { cls: "empty", text: "目前沒有即將到來的場次。" }));
+    if (past.length) {
+      var det = el("details", { cls: "past" }, [
+        el("summary", { text: "過往演出（" + past.length + "）" }),
+        buildList(past)
+      ]);
+      container.appendChild(det);
+    }
+  }
+
+  function renderContact(container, profile) {
+    container.textContent = "";
+    var actions = el("div", { cls: "contact-actions" });
+    if (profile.email) {
+      actions.appendChild(el("a", { cls: "button", text: "寄 Email", attrs: { href: "mailto:" + profile.email } }));
+    }
+    if (profile.line && isSafeUrl(profile.line)) {
+      actions.appendChild(el("a", { cls: "button ghost", text: "LINE 詢問", attrs: { href: profile.line, target: "_blank", rel: "noopener" } }));
+    }
+    container.appendChild(actions);
+    if (profile.email) container.appendChild(el("p", { cls: "note", text: profile.email }));
+    if (profile.contactNote) container.appendChild(el("p", { cls: "note", text: profile.contactNote }));
+  }
+
+  // ---------- 啟動 ----------
+  Promise.all([
+    loadJSON("content/profile.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/awards.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/works.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/shows.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/services.json").catch(function (e) { return { __error: e.message }; })
+  ]).then(function (r) {
+    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4];
+    var ids = {
+      hero: document.getElementById("hero"),
+      about: document.getElementById("about-body"),
+      videos: document.getElementById("videos-body"),
+      contact: document.getElementById("contact-body")
+    };
+
+    if (profile.__error) {
+      [ids.about, ids.videos, ids.contact].forEach(function (c) { showError(c, profile.__error); });
+    } else {
+      try { renderHero(profile); } catch (e) { showError(ids.hero, e.message); }
+      guard("about-body", function (c) { renderAbout(c, profile); });
+      guard("videos-body", function (c) { renderVideos(c, profile); });
+      guard("contact-body", function (c) { renderContact(c, profile); });
+    }
+
+    guard("awards-body", function (c) {
+      if (awards.__error) throw new Error(awards.__error);
+      renderAwards(c, awards);
+    });
+    guard("works-body", function (c) {
+      if (works.__error) throw new Error(works.__error);
+      renderWorks(c, works);
+    });
+    guard("services-body", function (c) {
+      if (services.__error) throw new Error(services.__error);
+      renderServices(c, services, profile);
+    });
+    guard("shows-body", function (c) {
+      if (shows.__error) throw new Error(shows.__error);
+      renderShows(c, shows);
+    });
+  });
+})();
