@@ -113,6 +113,10 @@ a { color: var(--accent); }
 .steps strong { display: block; }
 .price-note { color: var(--accent); margin: 0 0 20px; }
 
+/* Spotify 嵌入 */
+.spotify-embed { grid-column: 1 / -1; max-width: 100%; }
+.spotify-embed iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+
 /* 影片 */
 .video-frame { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

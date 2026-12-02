@@ -112,13 +112,38 @@
     });
   }
 
-  function renderWorks(container, works) {
+  function spotifyEmbed(profile) {
+    var url = (profile && profile.spotifyUrl) || "";
+    var m = /^https:\/\/open\.spotify\.com\/(playlist|album|track|artist)\/([A-Za-z0-9]+)/.exec(url);
+    if (!m) return null;
+    var tall = m[1] === "track" ? "152" : "380";
+    return el("div", { cls: "spotify-embed" }, [
+      el("iframe", {
+        attrs: {
+          src: "https://open.spotify.com/embed/" + m[1] + "/" + m[2] + "?theme=0",
+          title: "Spotify 作品歌單",
+          height: tall,
+          allow: "encrypted-media; clipboard-write; fullscreen; picture-in-picture",
+          loading: "lazy"
+        }
+      })
+    ]);
+  }
+
+  function renderWorks(container, works, profile) {
     if (!Array.isArray(works)) throw new Error("works.json 必須是清單 [ ]");
+    var embed = spotifyEmbed(profile);
     if (!works.length) {
       container.classList.remove("works-grid");
+      if (embed) {
+        container.textContent = "";
+        container.appendChild(embed);
+        return;
+      }
       return showEmpty(container, "作品整理中，很快更新。");
     }
     container.textContent = "";
+    if (embed) container.appendChild(embed);
     works.forEach(function (w, i) {
       requireFields(w, ["title"], "works.json 第 " + (i + 1) + " 筆");
       var info = el("div", { cls: "work-info" });
@@ -375,7 +400,7 @@
     });
     guard("works-body", function (c) {
       if (works.__error) throw new Error(works.__error);
-      renderWorks(c, works);
+      renderWorks(c, works, profile.__error ? {} : profile);
     });
     guard("services-body", function (c) {
       if (services.__error) throw new Error(services.__error);
