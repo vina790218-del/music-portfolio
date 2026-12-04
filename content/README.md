@@ -83,7 +83,7 @@
 
 `audio` 與 `youtubeId` 可以只填其中一個，也可以都不填。
 
-## services.json（素人編曲服務，不公開價格）
+## services.json（首頁的素人編曲簡介，不寫價格）
 
 ```json
 {
@@ -101,7 +101,23 @@
 }
 ```
 
-三個欄位都可以留空。網頁會固定在最後加上「價格請來信或 LINE 詢問」和詢問按鈕。
+三個欄位都可以留空。網頁會固定在最後加上「寫一首屬於自己的歌」按鈕，連到方案價格頁。
+
+## pricing.json（方案價格頁 pricing.html，價格只放這裡）
+
+```json
+{
+  "title": "頁面大標",
+  "intro": "一兩句話說明。",
+  "plans": [
+    { "name": "方案名稱", "tagline": "適合誰", "price": "NT$ 0000", "featured": false, "badge": "最多人選", "includes": ["項目一"], "cta": "按鈕文字（可省略）" }
+  ],
+  "steps": [ { "title": "第一步", "description": "說明" } ],
+  "notes": ["修改次數、交件天數、授權等注意事項"]
+}
+```
+
+`featured` 為 `true` 的方案會用琥珀色框標出，`badge` 是右上角的小標籤，兩個都可以省略。價格直接寫文字（例如 `NT$ 3,000 起`）。
 
 ## shows.json（演出行程）
 

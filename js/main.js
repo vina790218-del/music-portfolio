@@ -233,7 +233,7 @@
     }
     container.textContent = "";
     if (!services.intro && !plans.length && !steps.length) {
-      container.appendChild(el("p", { cls: "empty", text: "服務內容整理中，歡迎直接來信或用 LINE 詢問。" }));
+      container.appendChild(el("p", { cls: "empty", text: "想把自己的故事變成一首歌？不用會寫歌，由專業編曲人陪你完成。" }));
     } else {
       if (services.intro) container.appendChild(el("p", { cls: "service-intro", text: services.intro }));
       if (plans.length) {
@@ -262,8 +262,7 @@
         container.appendChild(ol);
       }
     }
-    container.appendChild(el("p", { cls: "price-note", text: "價格依歌曲內容報價，請來信或用 LINE 詢問。" }));
-    container.appendChild(el("a", { cls: "button", text: "詢問編曲", attrs: { href: "#contact" } }));
+    container.appendChild(el("a", { cls: "button", text: "寫一首屬於自己的歌 →", attrs: { href: "pricing.html" } }));
   }
 
   function renderVideoList(container, videos, profile) {

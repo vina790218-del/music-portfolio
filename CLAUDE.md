@@ -14,7 +14,8 @@
 | `content/awards.json` | 獎項 |
 | `content/resume.json` | 音樂經歷（分組列表） |
 | `content/works.json` | 精選作品 |
-| `content/services.json` | 素人編曲服務（方案與流程，不公開價格） |
+| `content/services.json` | 首頁的素人編曲服務簡介（**不寫價格**） |
+| `content/pricing.json` | 方案價格頁 `pricing.html`（方案、價格、流程；價格只放這裡） |
 | `content/shows.json` | 演出行程（過期的會自動收進「過往演出」） |
 | `content/photos.json` | 照片區 |
 | `content/videos.json` | 影片區（YouTube 影片代碼與標題）。影片代碼要從網址複製，大寫 I 和小寫 l 容易看錯；可用 `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=代碼&format=json` 確認代碼有效 |
@@ -24,7 +25,7 @@
 ## 修改時的規則
 
 1. **JSON 格式要正確**：用半形雙引號，項目之間要有逗號，最後一項後面不能有逗號。改完用 `python3 -c "import json;json.load(open('檔案'))"` 檢查。格式錯了，網頁上對應的區塊會顯示紅字錯誤。
-2. **不要公開報價**。素人編曲的價格一律寫成「請來信或用 LINE 詢問」。
+2. **首頁不寫價格**。價格只能出現在 `pricing.html`（資料在 `content/pricing.json`）；首頁只放「寫一首屬於自己的歌」之類的連結帶人過去。
 3. **獎項要有依據**。`awards.json` 的 `verified` 預設是 `false`（網頁會顯示「待確認」）。只有拿到可靠依據（官方名單、獎座照片等）才改成 `true`。不要自己編獎項或作品。
 4. **圖片**放在 `media/photos/`，上傳前先縮小：`sips -Z 1600 --setProperty formatOptions 72 檔名.jpg`（macOS）。檔名用英文和數字。
 5. **只有改了 `js/main.js` 或 `css/style.css` 才需要換版本號**：把 `index.html` 裡兩處 `?v=` 後面的數字改成新的（例如日期加一個字母），避免瀏覽器讀到舊檔。只改 `content/` 不需要。
