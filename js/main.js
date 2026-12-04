@@ -120,8 +120,7 @@
         .filter(Boolean).join("　");
       var li = el("li", null, [
         el("span", { cls: "award-year", text: a.year || "—" }),
-        el("span", { text: detail }),
-        a.verified ? null : el("span", { cls: "badge", text: "待確認" })
+        el("span", { text: detail })
       ]);
       list.appendChild(li);
     });
