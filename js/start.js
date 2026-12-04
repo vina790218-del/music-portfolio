@@ -130,6 +130,20 @@
       return out;
     }
 
+    function aiPrompt() {
+      var a = state.ans;
+      function pick(v) { return v && v.indexOf("不確定") < 0 ? v : ""; }
+      var voice = pick(a.voice), parts = [];
+      parts.push("請創作一首約 1 分鐘的歌曲片段。");
+      if (pick(a.genre)) parts.push("曲風：" + a.genre + "。");
+      if (pick(a.mood)) parts.push("情緒：" + a.mood + "。");
+      if (voice === "純音樂（不唱歌）") parts.push("純音樂，不要人聲。");
+      else if (voice) parts.push("語言與人聲：" + voice.replace("・", "，") + "。");
+      parts.push("這是一首送給「" + (a.name || "") + "」（" + (a.to || "") + "）的歌，場合：" + (a.occasion || "") + "。");
+      if (a.story) parts.push("歌詞要圍繞這個故事，並自然唱出對方的名字：" + a.story.replace(/\s+/g, " ").trim());
+      return parts.join("\n");
+    }
+
     function summary() {
       document.getElementById("wz-fill").style.width = "100%";
       document.getElementById("wz-count").textContent = "最後確認";
@@ -163,7 +177,7 @@
       var back = el("button", { cls: "button ghost", text: "← 修改", attrs: { type: "button" } });
       function refresh() {
         var subject = "【專屬歌曲需求】送給" + (state.ans.name || "");
-        var text = "你好，我想做一首專屬歌曲：\n\n" + lines().join("\n");
+        var text = "你好，我想做一首專屬歌曲：\n\n" + lines().join("\n") + "\n\n---\n【給 AI 音樂工具的提示詞（製作用）】\n" + aiPrompt();
         mail.setAttribute("href", "mailto:" + (profile.email || "") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text));
         copy._text = text;
       }
