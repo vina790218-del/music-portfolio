@@ -237,3 +237,8 @@ details.past summary { cursor: pointer; color: var(--muted); margin-bottom: 12px
 .cta-big { font-size: 1.25rem; padding: 18px 44px; border-radius: 999px; margin-top: 8px; }
 .cta-trust { display: flex; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: .9rem; margin: 14px 0 0; }
 .cta-trust span + span { padding-left: 20px; border-left: 1px solid var(--line); }
+
+.listen-wait { margin: 8px 0 20px; padding: 28px; border: 1px solid var(--line); background: var(--bg-card); border-radius: 12px; color: var(--accent); font-size: 1.2rem; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+.listen-spotify { width: 100%; border: 0; border-radius: 12px; display: block; }
+.wz-link { word-break: break-all; }

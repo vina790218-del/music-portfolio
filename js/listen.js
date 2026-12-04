@@ -83,5 +83,28 @@
       });
       body.appendChild(grid);
     }
-  }).catch(function () { msg("找不到這首歌，請確認網址是否完整。"); });
+  }).catch(function () {
+    if (!/^[a-z2-9]{10}$/.test(id)) { msg("找不到這首歌，請確認網址是否完整。"); return; }
+    waiting();
+  });
+
+  function waiting() {
+    body.textContent = "";
+    body.appendChild(el("h1", { cls: "listen-title", text: "你的歌曲正在誕生。" }));
+    body.appendChild(el("p", { cls: "listen-for", text: "試聽準備好就會出現在這個頁面，請先把網址存起來，晚點再回來看。" }));
+    body.appendChild(el("div", { cls: "listen-wait" }, [el("span", { text: "♪ 製作中…" })]));
+    body.appendChild(el("p", { cls: "note", text: "如果很久都沒有出現，請用 Email 或 LINE 跟我們聯絡，並附上這個網址。" }));
+    loadJSON("content/profile.json").then(function (profile) {
+      document.getElementById("brand").textContent = profile.studioName || "菜太涼音樂工作室";
+      document.getElementById("footer-text").textContent = profile.footer || "";
+      var m = /^https:\/\/open\.spotify\.com\/(playlist|album|track|artist)\/([A-Za-z0-9]+)/.exec(profile.spotifyUrl || "");
+      if (m) {
+        body.appendChild(el("h2", { cls: "listen-h2", text: "等待期間，聽聽侑良的作品" }));
+        body.appendChild(el("iframe", { cls: "listen-spotify", attrs: { src: "https://open.spotify.com/embed/" + m[1] + "/" + m[2] + "?theme=0", title: "Spotify 作品歌單", height: "380", loading: "lazy", allow: "encrypted-media; clipboard-write" } }));
+      }
+    }).catch(function () {});
+    setInterval(function () {
+      loadJSON("content/listens/" + id + ".json").then(function () { location.reload(); }).catch(function () {});
+    }, 60000);
+  }
 })();

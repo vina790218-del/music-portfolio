@@ -29,6 +29,13 @@
     var steps = cfg.steps || [];
     var plans = Array.isArray(pricing.plans) ? pricing.plans : [];
     var planParam = parseInt(new URLSearchParams(location.search).get("plan"), 10);
+    var code = (function () {
+      var abc = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint8Array(10), o = "";
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      for (var k = 0; k < a.length; k++) o += abc[a[k] % abc.length];
+      return o;
+    })();
+    var listenUrl = new URL("listen.html?id=" + code, location.href).href;
     var state = { i: 0, ans: {}, plan: (planParam >= 1 && planParam <= plans.length) ? planParam - 1 : -1 };
     var top = document.getElementById("wz-top"), bar = document.getElementById("wz-bar");
 
@@ -118,6 +125,7 @@
           out.push("聯絡：" + [v.name, v.email, v.line ? "LINE " + v.line : "", v.deadline ? "交件：" + v.deadline : ""].filter(Boolean).join("／"));
         } else out.push(s.question + " " + v);
       });
+      out.push("專屬試聽頁編號：" + code);
       if (state.plan >= 0) out.push("方案：" + plans[state.plan].name + "（" + plans[state.plan].price + "）");
       return out;
     }
@@ -167,6 +175,8 @@
       back.addEventListener("click", function () { state.i = steps.length - 1; show(); });
       refresh();
       body.appendChild(el("div", { cls: "wz-nav wz-end" }, [back, copy, mail]));
+      body.appendChild(el("p", { cls: "note", text: "寄出後，這是你的專屬試聽頁，請先存起來，做好了會出現在這裡：" }));
+      body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
       if (cfg.summaryNote) body.appendChild(el("p", { cls: "note", text: cfg.summaryNote }));
       body.appendChild(el("p", { cls: "note", text: "如果信箱沒有自動開啟，請按「複製內容」，貼到 LINE 或信件裡寄給我們。" }));
       if (cfg.privacy) body.appendChild(el("p", { cls: "note", text: cfg.privacy }));
