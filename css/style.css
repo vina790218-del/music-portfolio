@@ -233,3 +233,7 @@ details.past summary { cursor: pointer; color: var(--muted); margin-bottom: 12px
 .wz-sum dt { color: var(--muted); font-size: .85rem; margin-top: 14px; }
 .wz-sum dd { margin: 2px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); white-space: pre-wrap; word-break: break-word; }
 .wz-input[hidden] { display: none; }
+
+.cta-big { font-size: 1.25rem; padding: 18px 44px; border-radius: 999px; margin-top: 8px; }
+.cta-trust { display: flex; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: .9rem; margin: 14px 0 0; }
+.cta-trust span + span { padding-left: 20px; border-left: 1px solid var(--line); }
