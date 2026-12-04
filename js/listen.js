@@ -88,7 +88,7 @@
     body.appendChild(el("h1", { cls: "listen-title", text: song.title }));
     if (song.forName) body.appendChild(el("p", { cls: "listen-for", text: "專為 " + song.forName + " 打造的歌曲" }));
     body.appendChild(player(versions));
-    body.appendChild(el("p", { cls: "note listen-note", text: song.note || "試聽版為 AI 輔助製作的示範，正式版由侑良親自編曲製作。" }));
+    body.appendChild(el("p", { cls: "note listen-note", text: song.note || "此為 AI 輔助製作的試聽示範。「解鎖完整歌曲」與「下載送人」為 AI 輔助製作；「專業錄製」為真樂器錄製。" }));
 
     if (Array.isArray(song.lyrics) && song.lyrics.length) {
       var d = el("details", { cls: "listen-lyrics" }, [el("summary", { text: "歌詞" })]);
