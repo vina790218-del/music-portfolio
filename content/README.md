@@ -110,14 +110,14 @@
   "title": "頁面大標",
   "intro": "一兩句話說明。",
   "plans": [
-    { "name": "方案名稱", "tagline": "適合誰", "price": "NT$ 0000", "featured": false, "badge": "最多人選", "includes": ["項目一"], "cta": "按鈕文字（可省略）" }
+    { "name": "方案名稱", "tagline": "適合誰", "price": "NT$ 0000", "featured": false, "badge": "最多人選", "includes": ["項目一"], "payUrl": "https://付款連結（可省略）", "cta": "按鈕文字（可省略）" }
   ],
   "steps": [ { "title": "第一步", "description": "說明" } ],
   "notes": ["修改次數、交件天數、授權等注意事項"]
 }
 ```
 
-`featured` 為 `true` 的方案會用琥珀色框標出，`badge` 是右上角的小標籤，兩個都可以省略。價格直接寫文字（例如 `NT$ 3,000 起`）。
+`featured` 為 `true` 的方案會用琥珀色框標出，`badge` 是右上角的小標籤，兩個都可以省略。價格直接寫文字（例如 `NT$ 3,000 起`）。`payUrl` 填金流平台產生的付款連結（必須 https 開頭），有填，按鈕就變成「立即購買」並跳到付款頁；沒填，按鈕就是詢問。付款連結本身不是機密，可以放在這裡；但**金流的密鑰、API Key 絕對不要放進專案**。
 
 ## shows.json（演出行程）
 
