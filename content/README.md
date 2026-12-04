@@ -117,7 +117,32 @@
 }
 ```
 
-`featured` 為 `true` 的方案會用琥珀色框標出，`badge` 是右上角的小標籤，兩個都可以省略。價格直接寫文字（例如 `NT$ 3,000 起`）。`payUrl` 填金流平台產生的付款連結（必須 https 開頭），有填，按鈕就變成「立即購買」並跳到付款頁；沒填，按鈕就是詢問。付款連結本身不是機密，可以放在這裡；但**金流的密鑰、API Key 絕對不要放進專案**。
+`featured` 為 `true` 的方案會用琥珀色框標出，`badge` 是右上角的小標籤，兩個都可以省略。價格直接寫文字（例如 `NT$ 3,000 起`）。方案卡片的按鈕一律是「開始製作」，會帶客人進需求表單 `start.html`。`payUrl` 填金流平台產生的付款連結（必須 https 開頭），只會出現在客人的專屬試聽頁（`listen.html`）的「滿意，前往付款」按鈕上。付款連結本身不是機密，可以放在這裡；但**金流的密鑰、API Key 絕對不要放進專案**。
+
+## start.json（需求表單 start.html）
+
+每個步驟一筆，照順序顯示。`type` 有四種：`pills`（點選，要有 `options` 清單，選項叫「其他」會多一格可以自己寫）、`text`（單行）、`textarea`（多行，`max` 是字數上限）、`contact`（聯絡資料，固定欄位）。`key` 是這一題的代號，每題不能重複。客人填完會看到摘要，按「寄出需求」開啟信箱把內容寄給 `profile.json` 的 email，內容不會存在網站上。
+
+## listens/（客人的專屬試聽頁 listen.html?id=代號）
+
+1. 把試聽音檔放進 `media/listens/`。
+2. 新增 `content/listens/代號.json`（代號只能用英文、數字、`-`、`_`，要難猜，不要用客人姓名）：
+
+```json
+{
+  "title": "歌名",
+  "forName": "客人名字",
+  "tag": "AI 試聽版",
+  "cover": "media/listens/封面.jpg",
+  "versions": [ { "label": "版本 A", "audio": "media/listens/檔名.mp3" } ],
+  "lyrics": ["歌詞第一行", "歌詞第二行"],
+  "note": "說明文字"
+}
+```
+
+3. 把 `https://vina790218-del.github.io/music-portfolio/listen.html?id=代號` 傳給客人。`cover`、`lyrics`、`note` 可以省略。範例是 `demo.json`，正式使用前可以刪掉它和 `media/listens/demo.wav`。
+
+網址知道的人都能聽到，所以不要放太私密的內容。
 
 ## shows.json（演出行程）
 

@@ -91,14 +91,11 @@
         p.includes.forEach(function (t) { ul.appendChild(el("li", { text: t })); });
         card.appendChild(ul);
       }
-      var pay = typeof p.payUrl === "string" && /^https:\/\//.test(p.payUrl) ? p.payUrl : "";
-      var btn = el("a", {
+      card.appendChild(el("a", {
         cls: "button" + (p.featured ? "" : " ghost"),
-        text: p.cta || (pay ? "立即購買" : "詢問這個方案"),
-        attrs: { href: pay || inquireHref(profile, "詢問：" + p.name) }
-      });
-      if (pay) { btn.setAttribute("rel", "noopener"); }
-      card.appendChild(btn);
+        text: p.cta || "開始製作",
+        attrs: { href: "start.html?plan=" + (i + 1) }
+      }));
       grid.appendChild(card);
     });
     container.appendChild(grid);

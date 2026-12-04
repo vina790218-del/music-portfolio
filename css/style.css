@@ -187,3 +187,49 @@ details.past summary { cursor: pointer; color: var(--muted); margin-bottom: 12px
 .price-card ul { margin: 0 0 24px; padding-left: 1.2em; flex: 1; }
 .price-card .button { text-align: center; }
 .price-badge { position: absolute; top: -12px; right: 20px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; padding: 2px 12px; border-radius: 20px; }
+
+/* 專屬試聽頁 */
+.listen { max-width: 520px; margin: 0 auto; padding: 48px 20px 72px; text-align: center; }
+.listen-tag { display: inline-block; font-size: .78rem; color: var(--accent); border: 1px solid var(--accent); padding: 1px 12px; border-radius: 20px; margin: 0 0 20px; }
+.listen-cover { width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 0 auto 24px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #2a1d08, #0e0e10 70%); display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); }
+.listen-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.listen-cover span { font-size: 5rem; color: var(--accent); }
+.listen-title { font-size: 1.8rem; margin: 0 0 4px; letter-spacing: .04em; }
+.listen-for { color: var(--muted); margin: 0 0 20px; }
+.listen audio { width: 100%; margin: 4px 0 12px; }
+.listen-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.listen-tabs button { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 4px 16px; border-radius: 20px; cursor: pointer; font: inherit; }
+.listen-tabs button.on { color: var(--accent); border-color: var(--accent); }
+.listen-lyrics { text-align: left; margin: 20px 0 0; }
+.listen-lyrics summary { cursor: pointer; color: var(--muted); text-align: center; }
+.listen-h2 { font-size: 1.2rem; margin: 48px 0 16px; }
+.listen-plans { display: grid; gap: 12px; text-align: left; }
+.listen-plan { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; background: var(--bg-card); border: 1px solid var(--line); padding: 16px 18px; border-radius: 2px; }
+.listen-plan .button { grid-column: 1 / -1; text-align: center; }
+.listen-price { font-weight: 700; font-size: 1.2rem; }
+
+/* 需求表單 */
+.wizard { max-width: 860px; margin: 0 auto; padding: 36px 20px 72px; min-height: 70vh; }
+.wz-top { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+.wz-pct { color: var(--accent); }
+.wz-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 48px; }
+#wz-fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+.wz-q { font-size: clamp(1.6rem, 5vw, 2.4rem); text-align: center; margin: 0 0 8px; letter-spacing: .04em; }
+.wz-hint { color: var(--muted); text-align: center; max-width: 36em; margin: 0 auto 32px; }
+.wz-main { max-width: 640px; margin: 0 auto; }
+.wz-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.wz-pill { font: inherit; font-size: 1.05rem; color: var(--text); background: var(--bg-card); border: 1px solid var(--line); border-radius: 999px; padding: 10px 24px; cursor: pointer; transition: border-color .15s, color .15s; }
+.wz-pill:hover { border-color: var(--accent); }
+.wz-pill.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.wz-input { display: block; width: 100%; font: inherit; color: var(--text); background: var(--bg-card); border: 1px solid var(--line); border-radius: 2px; padding: 12px 14px; margin: 0 0 12px; }
+.wz-input:focus { outline: none; border-color: var(--accent); }
+.wz-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; max-width: 640px; margin: 40px auto 0; }
+.wz-nav .button { border: 1px solid var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.wz-nav .button:disabled { background: var(--line); color: var(--muted); border-color: var(--line); cursor: not-allowed; filter: none; }
+.wz-nav .button:first-child[hidden] { visibility: hidden; display: inline-block; }
+.wz-end { justify-content: center; }
+.wizard .note { text-align: center; max-width: 36em; margin: 16px auto 0; }
+.wz-sum { max-width: 640px; margin: 24px auto; }
+.wz-sum dt { color: var(--muted); font-size: .85rem; margin-top: 14px; }
+.wz-sum dd { margin: 2px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); white-space: pre-wrap; word-break: break-word; }
+.wz-input[hidden] { display: none; }

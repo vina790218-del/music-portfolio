@@ -15,6 +15,8 @@
 | `content/resume.json` | 音樂經歷（分組列表） |
 | `content/works.json` | 精選作品 |
 | `content/services.json` | 首頁的素人編曲服務簡介（**不寫價格**） |
+| `content/start.json` | 需求表單 `start.html` 的問題 |
+| `content/listens/代號.json` | 客人專屬試聽頁 `listen.html?id=代號`（音檔放 `media/listens/`） |
 | `content/pricing.json` | 方案價格頁 `pricing.html`（方案、價格、流程；價格只放這裡） |
 | `content/shows.json` | 演出行程（過期的會自動收進「過往演出」） |
 | `content/photos.json` | 照片區 |

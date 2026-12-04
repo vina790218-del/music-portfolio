@@ -1,0 +1,10 @@
+{
+  "title": "範例歌名",
+  "forName": "範例客人",
+  "tag": "AI 試聽版（範例）",
+  "versions": [
+    { "label": "版本 A", "audio": "media/listens/demo.wav" }
+  ],
+  "lyrics": ["這裡是範例歌詞第一行", "這裡是範例歌詞第二行"],
+  "note": "這是依你填的內容製作的一小段試聽，正式版會由侑良親自編曲製作。"
+}
