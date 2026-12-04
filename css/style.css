@@ -203,10 +203,6 @@ details.past summary { cursor: pointer; color: var(--muted); margin-bottom: 12px
 .listen-lyrics { text-align: left; margin: 20px 0 0; }
 .listen-lyrics summary { cursor: pointer; color: var(--muted); text-align: center; }
 .listen-h2 { font-size: 1.2rem; margin: 48px 0 16px; }
-.listen-plans { display: grid; gap: 12px; text-align: left; }
-.listen-plan { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; background: var(--bg-card); border: 1px solid var(--line); padding: 16px 18px; border-radius: 2px; }
-.listen-plan .button { grid-column: 1 / -1; text-align: center; }
-.listen-price { font-weight: 700; font-size: 1.2rem; }
 
 /* 需求表單 */
 .wizard { max-width: 860px; margin: 0 auto; padding: 36px 20px 72px; min-height: 70vh; }
@@ -242,3 +238,26 @@ details.past summary { cursor: pointer; color: var(--muted); margin-bottom: 12px
 @keyframes pulse { 50% { opacity: .5; } }
 .listen-spotify { width: 100%; border: 0; border-radius: 12px; display: block; }
 .wz-link { word-break: break-all; }
+
+/* 試聽頁：播放器與下單步驟 */
+.lp { background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 22px 18px; margin: 8px 0 12px; }
+.lp audio { display: none; }
+.lp-btn { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--accent); background: var(--accent); cursor: pointer; display: block; margin: 0 auto 12px; position: relative; }
+.lp-icon::before { content: ""; position: absolute; left: 38px; top: 28px; border-style: solid; border-width: 20px 0 20px 32px; border-color: transparent transparent transparent var(--accent-ink); }
+.lp.playing .lp-icon::before { left: 30px; top: 28px; width: 12px; height: 40px; border: 0; background: var(--accent-ink); box-shadow: 24px 0 0 var(--accent-ink); }
+.lp-state { color: var(--accent); margin: 0 0 20px; }
+.lp-bar { height: 8px; background: var(--line); border-radius: 4px; cursor: pointer; overflow: hidden; }
+.lp-bar div { height: 100%; width: 0; background: var(--accent); }
+.lp-time { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; margin-top: 8px; }
+.listen-plans { display: grid; gap: 12px; text-align: left; }
+.listen-plan { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; font: inherit; color: var(--text); text-align: left; background: var(--bg-card); border: 1px solid var(--line); padding: 16px 18px; border-radius: 12px; cursor: pointer; }
+.listen-plan.on { border-color: var(--accent); }
+.lp-check { width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: 50%; }
+.listen-plan.on .lp-check { border-color: var(--accent); background: radial-gradient(var(--accent) 45%, transparent 50%); }
+.lp-plan-main { display: flex; flex-direction: column; }
+.listen-price { font-weight: 700; font-size: 1.2rem; }
+.listen-summary { margin-top: 24px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; text-align: left; }
+.listen-summary h3 { margin: 0 0 12px; }
+.ls-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.listen-summary .cta-big { display: block; text-align: center; margin-top: 20px; }
+.listen-summary .note { text-align: center; margin-top: 12px; }
