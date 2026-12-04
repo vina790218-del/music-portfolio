@@ -139,12 +139,11 @@
       guard("contact-body", function (c) { renderContact(c, profile); });
     }
     if (pricing.__error) {
-      ["plans-body", "flow-body"].forEach(function (id) { showError(document.getElementById(id), pricing.__error); });
+      ["flow-body"].forEach(function (id) { showError(document.getElementById(id), pricing.__error); });
       return;
     }
     if (pricing.title) document.getElementById("pricing-title").textContent = pricing.title;
     document.getElementById("pricing-intro").textContent = pricing.intro || "";
-    guard("plans-body", function (c) { renderPlans(c, pricing, profile); });
     guard("flow-body", function (c) { renderFlow(c, pricing); });
   });
 })();

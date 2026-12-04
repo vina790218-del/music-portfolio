@@ -27,7 +27,7 @@
     document.getElementById("brand").textContent = profile.studioName || "菜太涼音樂工作室";
     document.getElementById("footer-text").textContent = profile.footer || "";
     var steps = cfg.steps || [];
-    var plans = Array.isArray(pricing.plans) ? pricing.plans : [];
+    var plans = []; // 價格只在試聽頁顯示，表單階段不出現
     var planParam = parseInt(new URLSearchParams(location.search).get("plan"), 10);
     var code = (function () {
       var abc = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint8Array(10), o = "";
