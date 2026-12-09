@@ -18,7 +18,7 @@
 | `content/start.json` | 需求表單 `start.html` 的問題 |
 | `content/listens/代號.json` | 客人專屬試聽頁 `listen.html?id=代號`（音檔放 `media/listens/`） |
 | `content/pricing.json` | 方案價格頁 `pricing.html`（方案、價格、流程；價格只放這裡） |
-| `content/shows.json` | 演出行程（過期的會自動收進「過往演出」） |
+| `content/locations.json` | 音樂教室教學地點（名稱、地址、教學項目、時間） |
 | `content/photos.json` | 照片區 |
 | `content/videos.json` | 影片區（YouTube 影片代碼與標題）。影片代碼要從網址複製，大寫 I 和小寫 l 容易看錯；可用 `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=代碼&format=json` 確認代碼有效 |
 

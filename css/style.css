@@ -261,3 +261,9 @@ details.past summary { cursor: pointer; color: var(--muted); margin-bottom: 12px
 .ls-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .listen-summary .cta-big { display: block; text-align: center; margin-top: 20px; }
 .listen-summary .note { text-align: center; margin-top: 12px; }
+
+/* 教學地點 */
+.loc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.loc { background: var(--bg-card); border: 1px solid var(--line); padding: 20px 22px; border-radius: 2px; }
+.loc h3 { margin: 0 0 8px; color: var(--accent); }
+.loc-addr { margin: 0 0 6px; }

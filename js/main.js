@@ -383,46 +383,34 @@
     container.appendChild(box);
   }
 
-  function renderShows(container, shows) {
-    if (!Array.isArray(shows)) throw new Error("shows.json 必須是清單 [ ]");
-    if (!shows.length) return showEmpty(container, "目前沒有公開的演出場次。");
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var upcoming = [], past = [];
-    shows.forEach(function (s, i) {
-      requireFields(s, ["date", "title"], "shows.json 第 " + (i + 1) + " 筆");
-      var d = new Date(s.date + "T00:00:00");
-      if (isNaN(d.getTime())) throw new Error("shows.json 第 " + (i + 1) + " 筆的日期格式要是 2027-03-20");
-      (d >= today ? upcoming : past).push({ d: d, s: s });
-    });
-    upcoming.sort(function (a, b) { return a.d - b.d; });
-    past.sort(function (a, b) { return b.d - a.d; });
-
-    function buildList(items) {
-      var ul = el("ul", { cls: "show-list" });
-      items.forEach(function (it) {
-        var title = it.s.url && isSafeUrl(it.s.url)
-          ? el("a", { text: it.s.title, attrs: { href: it.s.url, target: "_blank", rel: "noopener" } })
-          : el("span", { text: it.s.title });
-        ul.appendChild(el("li", null, [
-          el("span", { cls: "show-date", text: it.s.date }),
-          title,
-          it.s.venue ? el("span", { cls: "note", text: it.s.venue }) : null
-        ]));
-      });
-      return ul;
-    }
-
+  function renderLocations(container, locations) {
+    if (!Array.isArray(locations)) throw new Error("locations.json 必須是清單 [ ]");
+    if (!locations.length) return showEmpty(container, "教學地點整理中，歡迎來信或用 LINE 詢問。");
     container.textContent = "";
-    if (upcoming.length) container.appendChild(buildList(upcoming));
-    else container.appendChild(el("p", { cls: "empty", text: "目前沒有即將到來的場次。" }));
-    if (past.length) {
-      var det = el("details", { cls: "past" }, [
-        el("summary", { text: "過往演出（" + past.length + "）" }),
-        buildList(past)
-      ]);
-      container.appendChild(det);
-    }
+    var grid = el("div", { cls: "loc-grid" });
+    locations.forEach(function (l, i) {
+      requireFields(l, ["name"], "locations.json 第 " + (i + 1) + " 筆");
+      var card = el("article", { cls: "loc" }, [el("h3", { text: l.name })]);
+      if (l.address) {
+        card.appendChild(el("p", { cls: "loc-addr", text: l.address }));
+        card.appendChild(el("p", { cls: "work-links" }, [el("a", {
+          text: "在 Google 地圖開啟",
+          attrs: { href: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.address), target: "_blank", rel: "noopener" }
+        })]));
+      }
+      if (Array.isArray(l.subjects) && l.subjects.length) {
+        var tags = el("div", { cls: "tags" });
+        l.subjects.forEach(function (t) { tags.appendChild(el("span", { cls: "tag", text: t })); });
+        card.appendChild(tags);
+      }
+      if (l.hours) card.appendChild(el("p", { cls: "note", text: "上課時間：" + l.hours }));
+      if (l.note) card.appendChild(el("p", { text: l.note }));
+      if (l.url && isSafeUrl(l.url)) {
+        card.appendChild(el("p", { cls: "work-links" }, [el("a", { text: "更多資訊", attrs: { href: l.url, target: "_blank", rel: "noopener" } })]));
+      }
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
   }
 
   function renderContact(container, profile) {
@@ -444,7 +432,7 @@
     loadJSON("content/profile.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/awards.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/works.json").catch(function (e) { return { __error: e.message }; }),
-    loadJSON("content/shows.json").catch(function (e) { return { __error: e.message }; }),
+    loadJSON("content/locations.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/services.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/photos.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/resume.json").catch(function (e) { return { __error: e.message }; }),
@@ -490,9 +478,9 @@
       if (photos.__error) throw new Error(photos.__error);
       renderPhotos(c, photos);
     });
-    guard("shows-body", function (c) {
+    guard("locations-body", function (c) {
       if (shows.__error) throw new Error(shows.__error);
-      renderShows(c, shows);
+      renderLocations(c, shows);
     });
   });
 })();
