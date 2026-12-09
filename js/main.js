@@ -438,7 +438,7 @@
     loadJSON("content/resume.json").catch(function (e) { return { __error: e.message }; }),
     loadJSON("content/videos.json").catch(function (e) { return { __error: e.message }; })
   ]).then(function (r) {
-    var profile = r[0], awards = r[1], works = r[2], shows = r[3], services = r[4], photos = r[5], resume = r[6], videos = r[7];
+    var profile = r[0], awards = r[1], works = r[2], locations = r[3], services = r[4], photos = r[5], resume = r[6], videos = r[7];
     var ids = {
       hero: document.getElementById("hero"),
       about: document.getElementById("about-body"),
@@ -479,8 +479,8 @@
       renderPhotos(c, photos);
     });
     guard("locations-body", function (c) {
-      if (shows.__error) throw new Error(shows.__error);
-      renderLocations(c, shows);
+      if (locations.__error) throw new Error(locations.__error);
+      renderLocations(c, locations);
     });
   });
 })();

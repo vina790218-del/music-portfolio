@@ -138,12 +138,6 @@ a { color: var(--accent); }
 .video-thumb .play { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(14, 14, 16, .78); border: 2px solid var(--accent); }
 .video-thumb .play::after { content: ""; position: absolute; left: 22px; top: 16px; border-style: solid; border-width: 10px 0 10px 17px; border-color: transparent transparent transparent var(--accent); }
 
-/* 演出 */
-.show-list { list-style: none; margin: 0 0 24px; padding: 0; }
-.show-list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; gap: 16px; flex-wrap: wrap; }
-.show-date { color: var(--accent); font-weight: 700; min-width: 7em; }
-details.past summary { cursor: pointer; color: var(--muted); margin-bottom: 12px; }
-
 /* 關於 / 聯絡 */
 .about-grid { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 48px; align-items: start; }
 .portrait { margin: 0; background: #f6f1ea; border-radius: 4px; padding: 20px 16px 8px; }
