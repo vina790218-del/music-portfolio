@@ -268,3 +268,16 @@ a { color: var(--accent); }
 .wz-nav .button[hidden] { display: none; }
 
 .hero-teaching { max-width: 34em; margin: -12px 0 32px; color: var(--text); }
+
+/* 聯絡表單（跳出視窗） */
+.cf-dialog { border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 0; max-width: 520px; width: calc(100% - 32px); border-radius: 4px; }
+.cf-dialog::backdrop { background: rgba(0, 0, 0, .7); }
+.cf-box { position: relative; padding: 32px 28px 28px; }
+.cf-box h2 { margin: 0 0 6px; }
+.cf-close { position: absolute; top: 8px; right: 12px; background: none; border: 0; color: var(--muted); font-size: 1.8rem; cursor: pointer; line-height: 1; }
+.cf-pills { justify-content: flex-start; margin: 16px 0; }
+.cf-pills .wz-pill { padding: 6px 16px; font-size: .95rem; }
+.cf-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.cf-actions .button { border: 1px solid var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.cf-actions .button:disabled { background: var(--line); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
+.cf-actions .button[hidden] { display: none; }
