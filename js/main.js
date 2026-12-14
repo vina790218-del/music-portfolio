@@ -417,9 +417,8 @@
     container.textContent = "";
     var actions = el("div", { cls: "contact-actions" });
     if (profile.email) {
-      actions.appendChild(el("a", { cls: "button", text: "寄 Email", attrs: { href: "mailto:" + profile.email + "?subject=" + encodeURIComponent("網站來信") } }));
       actions.appendChild(el("a", {
-        cls: "button ghost", text: "用 Gmail 寄信",
+        cls: "button", text: "用 Gmail 寄信",
         attrs: { href: "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(profile.email) + "&su=" + encodeURIComponent("網站來信"), target: "_blank", rel: "noopener" }
       }));
     }
