@@ -82,9 +82,7 @@
     });
     box.appendChild(el("div", { cls: "cf-group" }, [goal]));
     box.appendChild(status);
-    var lineBtn = window.LineQR && window.LineQR.make(lineProfile);
-    box.appendChild(el("div", { cls: "cf-actions" }, [lineBtn, fallback, send]));
-    if (lineBtn) box.appendChild(el("p", { cls: "note", text: "也可以直接用 LINE 聯絡我，講一聲就好。" }));
+    box.appendChild(el("div", { cls: "cf-actions" }, [fallback, send]));
 
     [name, mail, line, goal, place].forEach(function (i) { i.addEventListener("input", check); });
     function has(q) { var v = pick[q.key]; return Array.isArray(v) ? v.length > 0 : !!v; }
