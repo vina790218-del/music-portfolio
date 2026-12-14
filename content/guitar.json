@@ -1,0 +1,22 @@
+{
+  "kind": "guitar",
+  "title": "預約吉他教學",
+  "subtitle": "填寫以下資訊，能讓我最快為你安排合適的課程。",
+  "steps": [
+    { "key": "age", "type": "pills", "question": "學習者的年齡層是？", "options": ["國小", "國高中生", "大專院校學生", "社會人士"] },
+    { "key": "type", "type": "pills", "question": "想學哪一種吉他？", "options": ["民謠木吉他（自彈自唱、指彈）", "電吉他", "古典吉他", "還不確定，想聽老師建議"] },
+    { "key": "level", "type": "pills", "question": "目前的吉他程度？", "options": ["完全零基礎", "略懂一點（會按幾個基本和弦）", "有基礎（學過半年以上）"] },
+    { "key": "mode", "type": "pills", "question": "希望的上課方式？", "options": ["一對一實體課", "線上課程", "都可以"] },
+    { "key": "room", "type": "pills", "optional": true, "question": "希望的教學地點？", "hint": "線上課程不需要選。", "options": ["ROOMS", "指定地點", "都可以"], "showIf": { "key": "mode", "notEquals": "線上課程" } },
+    { "key": "place", "type": "text", "question": "請寫下你指定的地點", "placeholder": "例如：台北市大安區", "showIf": { "key": "room", "equals": "指定地點" } },
+    { "key": "time", "type": "pills", "multi": true, "question": "方便上課的時段？", "hint": "可以複選。", "options": ["平日白天", "平日晚上", "週六", "週日"] },
+    { "key": "gear", "type": "pills", "optional": true, "question": "目前有沒有吉他？", "options": ["已經有", "還沒有，想請老師推薦"] },
+    { "key": "goal", "type": "textarea", "optional": true, "question": "想學的歌或特別想問的問題？", "hint": "想學的歌、喜歡的歌手，或任何問題，都可以寫在這裡。", "placeholder": "例如：想彈自己喜歡的流行歌", "max": 800 },
+    { "key": "contact", "type": "contact", "question": "最後，怎麼聯絡你？", "hint": "我會用這個方式回覆你。", "fields": ["name", "email", "line"] }
+  ],
+  "summaryTitle": "確認你的資料",
+  "summaryNote": "按下「送出」，內容會直接傳送給侑良，收到後會盡快回覆你，為你安排合適的課程。",
+  "successTitle": "已送出，謝謝你！",
+  "successText": "侑良收到後會盡快回覆你，為你安排合適的課程。",
+  "privacy": "你填的內容會傳送給侑良，不會公開在網站上。"
+}

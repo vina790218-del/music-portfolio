@@ -288,3 +288,5 @@ a { color: var(--accent); }
 
 .cf-dialog { max-height: 90vh; overflow-y: auto; }
 .cf-box > .wz-input { margin-bottom: 10px; }
+
+.wz-top[hidden], .wz-bar[hidden] { display: none; }
