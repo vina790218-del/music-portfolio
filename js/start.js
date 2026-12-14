@@ -147,7 +147,7 @@
       state.mode = "q";
       state.isTextarea = s.type === "textarea";
       body.appendChild(nav(s, update));
-      body.appendChild(el("p", { cls: "note wz-keyhint", text: s.type === "textarea" ? "按 Ctrl + Enter（Mac：⌘ + Enter）前往下一步" : "按 Enter 前往下一步" }));
+      body.appendChild(el("p", { cls: "note wz-keyhint", text: s.type === "textarea" ? "按 Enter 前往下一步（要換行請按 Shift + Enter）" : "按 Enter 前往下一步" }));
     }
 
     function answerText(s) {
@@ -266,7 +266,7 @@
       if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return; // 中文輸入法選字時的 Enter 不處理
       if (state.mode !== "q" || !state.next || state.next.disabled) return;
       var t = e.target, tag = t && t.tagName;
-      if (tag === "TEXTAREA" && !(e.ctrlKey || e.metaKey)) return;
+      if (tag === "TEXTAREA" && e.shiftKey) return; // Shift + Enter 換行
       if (tag === "A") return;
       if (tag === "BUTTON" && t.className.indexOf("wz-pill") < 0) return;
       e.preventDefault();
