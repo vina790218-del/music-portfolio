@@ -321,3 +321,6 @@ a { color: var(--accent); }
 .cf-actions .button[data-line] { margin-right: auto; }
 
 .line-box .cf-close { z-index: 2; width: 44px; height: 44px; top: 4px; right: 4px; font-size: 2rem; }
+
+.cf-inline { max-width: 640px; margin: 0 auto; padding: 0; }
+.guitar-note { text-align: center; }
