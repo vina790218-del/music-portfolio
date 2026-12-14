@@ -290,3 +290,5 @@ a { color: var(--accent); }
 .cf-box > .wz-input { margin-bottom: 10px; }
 
 .wz-top[hidden], .wz-bar[hidden] { display: none; }
+
+.wz-keyhint { text-align: center; margin-top: 16px; }

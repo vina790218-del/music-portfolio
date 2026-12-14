@@ -37,7 +37,7 @@
       return o;
     })();
     var listenUrl = new URL("listen.html?id=" + code, location.href).href;
-    var state = { i: 0, ans: {} };
+    var state = { i: 0, ans: {}, mode: "q", next: null, isTextarea: false };
     var top = document.getElementById("wz-top"), bar = document.getElementById("wz-bar");
 
     function isShown(s) {
@@ -84,6 +84,7 @@
       var row = el("div", { cls: "wz-nav" }, [back, next]);
       update.fn = function () { next.disabled = !valid(s); };
       update.fn();
+      state.next = next;
       return row;
     }
 
@@ -143,7 +144,10 @@
         });
       }
       body.appendChild(main);
+      state.mode = "q";
+      state.isTextarea = s.type === "textarea";
       body.appendChild(nav(s, update));
+      body.appendChild(el("p", { cls: "note wz-keyhint", text: s.type === "textarea" ? "按 Ctrl + Enter（Mac：⌘ + Enter）前往下一步" : "按 Enter 前往下一步" }));
     }
 
     function answerText(s) {
@@ -188,6 +192,7 @@
     }
 
     function summary() {
+      state.mode = "summary";
       document.getElementById("wz-fill").style.width = "100%";
       document.getElementById("wz-count").textContent = "最後確認";
       document.getElementById("wz-pct").textContent = "已完成 100%";
@@ -256,6 +261,17 @@
       });
       if (cfg.privacy) body.appendChild(el("p", { cls: "note", text: cfg.privacy }));
     }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return; // 中文輸入法選字時的 Enter 不處理
+      if (state.mode !== "q" || !state.next || state.next.disabled) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === "TEXTAREA" && !(e.ctrlKey || e.metaKey)) return;
+      if (tag === "A") return;
+      if (tag === "BUTTON" && t.className.indexOf("wz-pill") < 0) return;
+      e.preventDefault();
+      state.next.click();
+    });
 
     if (!allSteps.length) { body.appendChild(el("p", { cls: "empty", text: "表單整理中。" })); return; }
     show();
