@@ -1,7 +1,7 @@
 (function () {
   "use strict";
-  var box = document.getElementById("guitar-form");
-  if (!box) return;
+  var cta = document.getElementById("hero-cta");
+  if (!cta || typeof HTMLDialogElement === "undefined") return;
 
   function el(tag, opts, children) {
     var n = document.createElement(tag); opts = opts || {};
@@ -18,10 +18,13 @@
     fetch("content/locations.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).catch(function () { return []; })
   ]).then(function (r) {
     email = r[0].email || ""; lineProfile = r[0];
-    var ft = document.getElementById("footer-text"); if (ft) ft.textContent = r[0].footer || "";
     rooms = (Array.isArray(r[1]) ? r[1] : []).map(function (x) { return x.name; }).filter(Boolean);
-    build();
   });
+
+  var dlg = el("dialog", { cls: "cf-dialog", attrs: { "aria-label": "預約吉他教學" } });
+  var box = el("div", { cls: "cf-box" });
+  dlg.appendChild(box);
+  document.body.appendChild(dlg);
 
   // 題目：key、標題、選項、是否複選、是否必填
   var QUESTIONS = [
@@ -37,6 +40,11 @@
   function build() {
     var pick = {};
     box.textContent = "";
+    var close = el("button", { cls: "cf-close", text: "×", attrs: { type: "button", "aria-label": "關閉" } });
+    close.addEventListener("click", function () { dlg.close(); });
+    box.appendChild(close);
+    box.appendChild(el("h2", { text: "預約吉他教學" }));
+    box.appendChild(el("p", { cls: "note", text: "填寫以下資訊，能讓我最快為你安排合適的課程。" }));
 
     function group(q) {
       var opts = q.options === "ROOMS" ? rooms.concat(["指定地點", "都可以"]) : q.options;
@@ -126,4 +134,13 @@
     });
   }
 
+  function openForm(e) {
+    e.preventDefault();
+    build();
+    dlg.showModal();
+  }
+  cta.addEventListener("click", openForm);
+  var navBook = document.getElementById("nav-book");
+  if (navBook) navBook.addEventListener("click", openForm);
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
 })();
