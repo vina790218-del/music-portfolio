@@ -102,6 +102,9 @@
     document.getElementById("brand").textContent = profile.studioName || profile.name;
     document.getElementById("footer-text").textContent = profile.footer || "";
     renderSocial(profile);
+    var heroCta = document.getElementById("hero-cta");
+    var heroLine = window.LineQR && window.LineQR.make(profile);
+    if (heroCta && heroLine) { heroLine.className = "button ghost hero-line"; heroCta.parentNode.appendChild(heroLine); }
     var fig = document.getElementById("hero-photo");
     if (profile.heroPhoto && isSafeUrl(profile.heroPhoto)) {
       fig.textContent = "";
@@ -422,10 +425,15 @@
         attrs: { href: "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(profile.email) + "&su=" + encodeURIComponent("網站來信"), target: "_blank", rel: "noopener" }
       }));
     }
-    if (profile.line && isSafeUrl(profile.line)) {
-      actions.appendChild(el("a", { cls: "button ghost", text: "LINE 詢問", attrs: { href: profile.line, target: "_blank", rel: "noopener" } }));
-    }
+    var lineBtn = window.LineQR && window.LineQR.make(profile, { primary: true });
+    if (lineBtn) actions.appendChild(lineBtn);
     container.appendChild(actions);
+    if (profile.lineQr && /^media\//.test(profile.lineQr)) {
+      container.appendChild(el("figure", { cls: "contact-qr" }, [
+        el("img", { attrs: { src: profile.lineQr, alt: "LINE 加好友 QR code", loading: "lazy" } }),
+        el("figcaption", { cls: "note", text: "用手機 LINE 掃描 QR code，加入好友" })
+      ]));
+    }
     if (profile.email) container.appendChild(el("p", { cls: "note", text: profile.email }));
     if (profile.contactNote) container.appendChild(el("p", { cls: "note", text: profile.contactNote }));
   }

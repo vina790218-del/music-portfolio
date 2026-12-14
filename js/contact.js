@@ -12,9 +12,9 @@
     return n;
   }
 
-  var email = "", rooms = [];
+  var email = "", rooms = [], lineProfile = {};
   fetch("content/profile.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
-    .then(function (p) { email = p.email || ""; }).catch(function () {});
+    .then(function (p) { email = p.email || ""; lineProfile = p; }).catch(function () {});
   fetch("content/locations.json", { cache: "no-cache" }).then(function (r) { return r.json(); })
     .then(function (l) { rooms = (Array.isArray(l) ? l : []).map(function (x) { return x.name; }).filter(Boolean); }).catch(function () {});
 
@@ -87,7 +87,9 @@
     });
     box.appendChild(el("div", { cls: "cf-group" }, [goal]));
     box.appendChild(status);
-    box.appendChild(el("div", { cls: "cf-actions" }, [fallback, send]));
+    var lineBtn = window.LineQR && window.LineQR.make(lineProfile);
+    box.appendChild(el("div", { cls: "cf-actions" }, [lineBtn, fallback, send]));
+    if (lineBtn) box.appendChild(el("p", { cls: "note", text: "也可以直接用 LINE 聯絡我，講一聲就好。" }));
 
     [name, mail, line, goal, place].forEach(function (i) { i.addEventListener("input", check); });
     function has(q) { var v = pick[q.key]; return Array.isArray(v) ? v.length > 0 : !!v; }

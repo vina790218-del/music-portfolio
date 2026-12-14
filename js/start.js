@@ -317,7 +317,8 @@
         else copy.textContent = "此瀏覽器無法複製，請手動選取上方內容";
       });
       back.addEventListener("click", function () { state.i = steps().length - 1; show(); });
-      body.appendChild(el("div", { cls: "wz-nav wz-end" }, [back, copy, send, mail]));
+      var lineBtn = window.LineQR && window.LineQR.make(profile);
+      body.appendChild(el("div", { cls: "wz-nav wz-end" }, [back, copy, send, mail, lineBtn]));
       body.appendChild(status);
       var clipKeys = allSteps.filter(function (x) { return x.type === "voice" && state.ans[x.key]; });
       function clipBlock() {

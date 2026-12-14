@@ -305,3 +305,17 @@ a { color: var(--accent); }
 .wz-consent input { margin-top: 5px; }
 .wz-clip { text-align: center; margin: 20px 0; }
 .wz-clip .button { display: inline-block; }
+
+/* LINE */
+.hero-line { margin-left: 12px; }
+@media (max-width: 640px) { .hero-line { margin: 12px 0 0; display: inline-block; } }
+.contact-qr { margin: 20px 0 8px; display: inline-block; text-align: center; }
+.contact-qr img { display: block; width: 180px; height: 180px; background: #fff; padding: 8px; border-radius: 4px; }
+.contact-qr figcaption { margin-top: 8px; }
+@media (hover: none) and (pointer: coarse) { .contact-qr { display: none; } }
+.line-dialog { border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 0; max-width: 380px; width: calc(100% - 32px); border-radius: 4px; }
+.line-dialog::backdrop { background: rgba(0, 0, 0, .7); }
+.line-box { position: relative; padding: 32px 28px 28px; text-align: center; }
+.line-box h2 { margin: 0 0 16px; }
+.line-qr { display: block; width: 240px; height: 240px; margin: 0 auto 12px; background: #fff; padding: 10px; border-radius: 4px; }
+.cf-actions .button[data-line] { margin-right: auto; }
