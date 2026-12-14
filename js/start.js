@@ -172,7 +172,10 @@
         });
         body.appendChild(pbox);
       }
-      var mail = el("a", { cls: "button", text: "寄出需求給侑良" });
+      var send = el("button", { cls: "button", text: "送出需求", attrs: { type: "button" } });
+      var mail = el("a", { cls: "button ghost", text: "改用信箱寄出" });
+      mail.hidden = true;
+      var status = el("p", { cls: "note wz-status" });
       var copy = el("button", { cls: "button ghost", text: "複製內容", attrs: { type: "button" } });
       var back = el("button", { cls: "button ghost", text: "← 修改", attrs: { type: "button" } });
       function refresh() {
@@ -188,11 +191,44 @@
       });
       back.addEventListener("click", function () { state.i = steps.length - 1; show(); });
       refresh();
-      body.appendChild(el("div", { cls: "wz-nav wz-end" }, [back, copy, mail]));
-      body.appendChild(el("p", { cls: "note", text: "寄出後，這是你的專屬試聽頁，請先存起來，做好了會出現在這裡：" }));
-      body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
+      var actions = el("div", { cls: "wz-nav wz-end" }, [back, copy, send, mail]);
+      body.appendChild(actions);
+      body.appendChild(status);
+      var after = el("div");
+      after.appendChild(el("p", { cls: "note", text: "送出後，這是你的專屬試聽頁，請先存起來，做好了會出現在這裡：" }));
+      after.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
+      body.appendChild(after);
       if (cfg.summaryNote) body.appendChild(el("p", { cls: "note", text: cfg.summaryNote }));
-      body.appendChild(el("p", { cls: "note", text: "如果信箱沒有自動開啟，請按「複製內容」，貼到 LINE 或信件裡寄給我們。" }));
+      send.addEventListener("click", function () {
+        if (!profile.email) { status.textContent = "目前無法線上送出，請用「改用信箱寄出」。"; mail.hidden = false; return; }
+        send.disabled = true; send.textContent = "傳送中…"; status.textContent = "";
+        var c = state.ans.contact || {};
+        var payload = {
+          name: c.name || "", email: c.email || "",
+          _subject: "【專屬歌曲需求】送給" + (state.ans.name || ""),
+          _template: "table", _captcha: "false", _honey: "",
+          "專屬試聽頁編號": code,
+          "專屬試聽頁網址": listenUrl,
+          "需求內容": copy._text
+        };
+        fetch("https://formsubmit.co/ajax/" + encodeURIComponent(profile.email), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && (d.success === true || d.success === "true")) {
+            body.textContent = "";
+            body.appendChild(el("h1", { cls: "wz-q", text: "需求已送出！" }));
+            body.appendChild(el("p", { cls: "wz-hint", text: "侑良收到後會先為你製作 1 分鐘的試聽。請把下面這個專屬網址存起來，做好了會出現在這裡。" }));
+            body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
+            body.appendChild(el("p", { cls: "note" }, [el("a", { text: "回首頁", attrs: { href: "index.html" } })]));
+          } else { throw new Error("fail"); }
+        }).catch(function () {
+          send.disabled = false; send.textContent = "再試一次";
+          status.textContent = "線上送出沒有成功。你可以再試一次，或按「改用信箱寄出」（會開啟你的信箱），也可以「複製內容」貼給我們。";
+          mail.hidden = false;
+        });
+      });
       if (cfg.privacy) body.appendChild(el("p", { cls: "note", text: cfg.privacy }));
     }
 
