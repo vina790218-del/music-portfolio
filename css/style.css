@@ -281,3 +281,7 @@ a { color: var(--accent); }
 .cf-actions .button { border: 1px solid var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
 .cf-actions .button:disabled { background: var(--line); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
 .cf-actions .button[hidden] { display: none; }
+
+.cf-group { margin-top: 14px; }
+.cf-label { margin: 0; color: var(--muted); font-size: .85rem; }
+.cf-group .cf-pills { margin: 6px 0 4px; }
