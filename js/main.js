@@ -481,7 +481,11 @@
       renderLocations(c, locations);
       if (!profile.__error && profile.teachingNote) {
         c.appendChild(el("p", { cls: "teaching-note", text: profile.teachingNote }));
-        c.appendChild(el("p", { cls: "note" }, [el("a", { text: "私訊詢問 →", attrs: { href: "#contact" } })]));
+        var hasLine = profile.line && isSafeUrl(profile.line);
+        c.appendChild(el("p", { cls: "note" }, [el("a", {
+          text: hasLine ? "加入 LINE 官方帳號私訊詢問 →" : "私訊詢問 →",
+          attrs: hasLine ? { href: profile.line, target: "_blank", rel: "noopener" } : { href: "#contact" }
+        })]));
       }
     });
   });
