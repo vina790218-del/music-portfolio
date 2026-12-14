@@ -77,9 +77,8 @@
     place.hidden = true;
     var goal = el("textarea", { cls: "wz-input", attrs: { rows: "3", maxlength: "800", placeholder: "想學的歌、偶像或特別想問的問題（選填）", "aria-label": "想學的歌或問題" } });
     var status = el("p", { cls: "note wz-status" });
-    var send = el("button", { cls: "button", text: "送出", attrs: { type: "button" } });
-    var fallback = el("a", { cls: "button ghost", text: "改用信箱寄出" });
-    fallback.hidden = true;
+    var send = el("a", { cls: "button", text: "寄出給侑良（開啟信箱）", attrs: { href: "#" } });
+    var fallback = el("a", { cls: "button", text: "用 Gmail 寄出", attrs: { href: "#", target: "_blank", rel: "noopener" } });
 
     [name, mail, line].forEach(function (i) { box.appendChild(i); });
     QUESTIONS.forEach(function (q) {
@@ -96,7 +95,18 @@
       return name.value.trim() && /^\S+@\S+\.\S+$/.test(mail.value.trim()) &&
         QUESTIONS.every(function (q) { return !q.req || has(q); });
     }
-    function check() { place.hidden = pick.room !== "指定地點"; send.disabled = !ok(); }
+    function check() {
+      place.hidden = pick.room !== "指定地點";
+      var good = ok();
+      [send, fallback].forEach(function (a) { a.setAttribute("aria-disabled", good ? "false" : "true"); a.style.opacity = good ? "" : ".4"; a.style.pointerEvents = good ? "" : "none"; });
+      if (good) {
+        var f = fields();
+        var subject = encodeURIComponent("【吉他教學詢問】" + f["稱呼"] + "／" + f["希望的上課方式"]);
+        var text = encodeURIComponent("你好，我想詢問吉他教學：\n\n" + Object.keys(f).map(function (k) { return k + "：" + f[k]; }).join("\n"));
+        send.setAttribute("href", "mailto:" + email + "?subject=" + subject + "&body=" + text);
+        fallback.setAttribute("href", "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email) + "&su=" + subject + "&body=" + text);
+      }
+    }
     check();
 
     function fields() {
@@ -110,32 +120,10 @@
       return f;
     }
 
-    send.addEventListener("click", function () {
-      if (!ok()) return;
-      if (!email) { status.textContent = "目前無法線上送出，請改用信箱寄出。"; fallback.hidden = false; return; }
-      send.disabled = true; send.textContent = "傳送中…"; status.textContent = "";
-      var f = fields();
-      var subject = "【吉他教學詢問】" + f["稱呼"] + "／" + f["希望的上課方式"];
-      var payload = { name: f["稱呼"], email: f["Email"], _subject: subject, _template: "table", _captcha: "false", _honey: "" };
-      Object.keys(f).forEach(function (k) { payload[k] = f[k]; });
-      fetch("https://formsubmit.co/ajax/" + encodeURIComponent(email), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(payload),
-        signal: (window.AbortController ? (function () { var c = new AbortController(); setTimeout(function () { c.abort(); }, 20000); return c.signal; })() : undefined)
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        if (d && (d.success === true || d.success === "true")) {
-          box.textContent = "";
-          box.appendChild(el("button", { cls: "cf-close", text: "×", attrs: { type: "button", "aria-label": "關閉" } })).addEventListener("click", function () { dlg.close(); });
-          box.appendChild(el("h2", { text: "已送出，謝謝你！" }));
-          box.appendChild(el("p", { text: "我收到後會盡快回信給你，為你安排合適的課程。" }));
-        } else { throw new Error((d && d.message) || "fail"); }
-      }).catch(function (err) {
-        send.disabled = false; send.textContent = "再試一次";
-        status.textContent = "線上送出沒有成功（" + ((err && err.name === "AbortError") ? "連線逾時" : (err && err.message) || "未知原因") + "）。可以再試一次，或按「改用信箱寄出」。";
-        var body = Object.keys(f).map(function (k) { return k + "：" + f[k]; }).join("\n");
-        fallback.setAttribute("href", "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body));
-        fallback.hidden = false;
+    [send, fallback].forEach(function (a) {
+      a.addEventListener("click", function () {
+        status.style.color = "var(--accent)";
+        status.textContent = "信件已開啟，內容都填好了，請在信件裡按「送出」。如果沒有開啟，請改按另一顆。";
       });
     });
   }

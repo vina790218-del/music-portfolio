@@ -298,14 +298,16 @@
         list.appendChild(el("dd", { text: answerText(s) }));
       });
       body.appendChild(list);
-      var send = el("button", { cls: "button", text: "送出", attrs: { type: "button" } });
-      var mail = el("a", { cls: "button ghost", text: "改用信箱寄出" });
-      mail.hidden = true;
+      var send = el("a", { cls: "button", text: "寄出給侑良（開啟信箱）" });
+      var mail = el("a", { cls: "button", text: "用 Gmail 寄出", attrs: { target: "_blank", rel: "noopener" } });
       var status = el("p", { cls: "note wz-status" });
       var copy = el("button", { cls: "button ghost", text: "複製內容", attrs: { type: "button" } });
       var back = el("button", { cls: "button ghost", text: "← 修改", attrs: { type: "button" } });
       copy._text = fullText();
-      mail.setAttribute("href", "mailto:" + (profile.email || "") + "?subject=" + encodeURIComponent(subjectText()) + "&body=" + encodeURIComponent(copy._text));
+      var subj = encodeURIComponent(subjectText()), txt = encodeURIComponent(copy._text), to = profile.email || "";
+      send.setAttribute("href", "mailto:" + to + "?subject=" + subj + "&body=" + txt);
+      mail.setAttribute("href", "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) + "&su=" + subj + "&body=" + txt);
+      [send, mail].forEach(function (a) { a.addEventListener("click", function () { status.style.color = "var(--accent)"; status.textContent = "信件已開啟，內容都填好了，請在信件裡按「送出」。如果沒有開啟，請改按另一顆，或按「複製內容」。"; }); });
       copy.addEventListener("click", function () {
         var done = function () { copy.textContent = "已複製，可貼到 LINE 或信件"; };
         if (navigator.clipboard) navigator.clipboard.writeText(copy._text).then(done, function () { copy.textContent = "複製失敗，請手動選取上方內容"; });
@@ -330,41 +332,6 @@
         body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
       }
       if (cfg.summaryNote) body.appendChild(el("p", { cls: "note", text: cfg.summaryNote }));
-      send.addEventListener("click", function () {
-        if (!profile.email) { status.textContent = "目前無法線上送出，請用「改用信箱寄出」。"; mail.hidden = false; return; }
-        send.disabled = true; send.textContent = "傳送中…"; status.textContent = "";
-        var c = state.ans.contact || {};
-        var payload = { name: c.name || "", email: c.email || "", _subject: subjectText(), _template: "table", _captcha: "false", _honey: "" };
-        if (kind === "song") {
-          payload["專屬試聽頁編號"] = code; payload["專屬試聽頁網址"] = listenUrl; payload["需求內容"] = copy._text;
-        } else {
-          steps().forEach(function (s) {
-            if (s.type === "contact") {
-              payload["稱呼"] = c.name || ""; payload["Email"] = c.email || ""; payload["LINE／手機"] = c.line || "未填";
-            } else payload[s.question] = answerText(s);
-          });
-        }
-        fetch("https://formsubmit.co/ajax/" + encodeURIComponent(profile.email), {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload),
-          signal: (window.AbortController ? (function () { var ac = new AbortController(); setTimeout(function () { ac.abort(); }, 20000); return ac.signal; })() : undefined)
-        }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && (d.success === true || d.success === "true")) {
-            top.hidden = bar.hidden = true;
-            body.textContent = "";
-            body.appendChild(el("h1", { cls: "wz-q", text: cfg.successTitle || "已送出！" }));
-            body.appendChild(el("p", { cls: "wz-hint", text: cfg.successText || "我收到後會盡快回覆你。" }));
-            if (kind === "song") body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
-            if (clipKeys.length) body.appendChild(clipBlock());
-            body.appendChild(el("p", { cls: "note" }, [el("a", { text: "回首頁", attrs: { href: "index.html" } })]));
-          } else { throw new Error((d && d.message) || "fail"); }
-        }).catch(function (err) {
-          send.disabled = false; send.textContent = "再試一次";
-          status.textContent = "線上送出沒有成功（" + ((err && err.name === "AbortError") ? "連線逾時" : (err && err.message) || "未知原因") + "）。你可以再試一次，或按「改用信箱寄出」（會開啟你的信箱），也可以「複製內容」貼給我們。";
-          mail.hidden = false;
-        });
-      });
       if (cfg.privacy) body.appendChild(el("p", { cls: "note", text: cfg.privacy }));
     }
 
