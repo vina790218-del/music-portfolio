@@ -326,3 +326,7 @@ a { color: var(--accent); }
 .guitar-note { text-align: center; }
 
 @media (hover: hover) and (pointer: fine) { .line-mobile-only { display: none; } }
+
+.cf-more { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.cf-more[hidden] { display: none; }
+.cf-more .button { border: 1px solid var(--accent); font: inherit; font-weight: 700; }

@@ -80,8 +80,11 @@
     place.hidden = true;
     var goal = el("textarea", { cls: "wz-input", attrs: { rows: "3", maxlength: "800", placeholder: "想學的歌、偶像或特別想問的問題（選填）", "aria-label": "想學的歌或問題" } });
     var status = el("p", { cls: "note wz-status" });
-    var send = el("a", { cls: "button", text: "送出表單", attrs: { href: "#" } });
+    var send = el("button", { cls: "button", text: "送出表單", attrs: { type: "button" } });
+    var mailA = el("a", { cls: "button", text: "用信件程式寄出", attrs: { href: "#" } });
     var fallback = el("a", { cls: "button", text: "用 Gmail 寄出", attrs: { href: "#", target: "_blank", rel: "noopener" } });
+    var more = el("div", { cls: "cf-more" }, [mailA, fallback]);
+    more.hidden = true;
 
     [name, mail, line].forEach(function (i) { box.appendChild(i); });
     QUESTIONS.forEach(function (q) {
@@ -90,6 +93,7 @@
     });
     box.appendChild(el("div", { cls: "cf-group" }, [goal]));
     box.appendChild(status);
+    box.appendChild(more);
     box.appendChild(el("div", { cls: "cf-actions" }, [send]));
 
     [name, mail, line, goal, place].forEach(function (i) { i.addEventListener("input", check); });
@@ -101,12 +105,12 @@
     function check() {
       place.hidden = pick.room !== "指定地點";
       var good = ok();
-      [send, fallback].forEach(function (a) { a.setAttribute("aria-disabled", good ? "false" : "true"); a.style.opacity = good ? "" : ".4"; a.style.pointerEvents = good ? "" : "none"; });
+      send.disabled = !good;
       if (good) {
         var f = fields();
         var subject = encodeURIComponent("【吉他教學詢問】" + f["稱呼"] + "／" + f["希望的上課方式"]);
         var text = encodeURIComponent("你好，我想詢問吉他教學：\n\n" + Object.keys(f).map(function (k) { return k + "：" + f[k]; }).join("\n"));
-        send.setAttribute("href", "mailto:" + email + "?subject=" + subject + "&body=" + text);
+        mailA.setAttribute("href", "mailto:" + email + "?subject=" + subject + "&body=" + text);
         fallback.setAttribute("href", "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email) + "&su=" + subject + "&body=" + text);
       }
     }
@@ -124,13 +128,31 @@
     }
 
     send.addEventListener("click", function () {
+      if (!ok()) return;
+      var f = fields();
       status.style.color = "var(--accent)";
-      status.textContent = "已嘗試開啟你的信件程式，內容都填好了，請在信件裡按「送出」。如果沒有跳出信件視窗，請改用網頁版 Gmail：";
-      status.appendChild(document.createElement("br"));
-      fallback.className = "button";
-      fallback.style.marginTop = "12px";
-      fallback.style.display = "inline-block";
-      status.appendChild(fallback);
+      status.textContent = "";
+      if (!window.SendForm || !window.SendForm.enabled(lineProfile)) {
+        status.textContent = "目前無法線上送出，請改用下面的方式寄出：";
+        more.hidden = false; return;
+      }
+      send.disabled = true; send.textContent = "傳送中…";
+      window.SendForm.send(lineProfile, {
+        subject: "【吉他教學詢問】" + f["稱呼"] + "／" + f["希望的上課方式"],
+        name: f["稱呼"], email: f["Email"], fields: f
+      }).then(function () {
+        box.textContent = "";
+        var x = el("button", { cls: "cf-close", text: "×", attrs: { type: "button", "aria-label": "關閉" } });
+        x.addEventListener("click", function () { dlg.close(); });
+        box.appendChild(x);
+        box.appendChild(el("h2", { text: "已送出，謝謝你！" }));
+        box.appendChild(el("p", { text: "我收到後會盡快回覆你，為你安排合適的課程。" }));
+      }).catch(function (err) {
+        send.disabled = false; send.textContent = "再試一次";
+        status.style.color = "var(--error)";
+        status.textContent = "線上送出沒有成功（" + ((err && err.message) || "未知原因") + "）。可以再試一次，或改用下面的方式寄出：";
+        more.hidden = false;
+      });
     });
   }
 
