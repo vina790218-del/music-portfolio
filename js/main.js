@@ -102,9 +102,6 @@
     document.getElementById("brand").textContent = profile.studioName || profile.name;
     document.getElementById("footer-text").textContent = profile.footer || "";
     renderSocial(profile);
-    var heroCta = document.getElementById("hero-cta");
-    var heroLine = window.LineQR && window.LineQR.make(profile);
-    if (heroCta && heroLine) { heroLine.className = "button ghost hero-line"; heroCta.parentNode.appendChild(heroLine); }
     var fig = document.getElementById("hero-photo");
     if (profile.heroPhoto && isSafeUrl(profile.heroPhoto)) {
       fig.textContent = "";
