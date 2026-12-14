@@ -121,17 +121,18 @@
       fetch("https://formsubmit.co/ajax/" + encodeURIComponent(email), {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: (window.AbortController ? (function () { var c = new AbortController(); setTimeout(function () { c.abort(); }, 20000); return c.signal; })() : undefined)
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (d && (d.success === true || d.success === "true")) {
           box.textContent = "";
           box.appendChild(el("button", { cls: "cf-close", text: "×", attrs: { type: "button", "aria-label": "關閉" } })).addEventListener("click", function () { dlg.close(); });
           box.appendChild(el("h2", { text: "已送出，謝謝你！" }));
           box.appendChild(el("p", { text: "我收到後會盡快回信給你，為你安排合適的課程。" }));
-        } else { throw new Error("fail"); }
-      }).catch(function () {
+        } else { throw new Error((d && d.message) || "fail"); }
+      }).catch(function (err) {
         send.disabled = false; send.textContent = "再試一次";
-        status.textContent = "線上送出沒有成功。可以再試一次，或按「改用信箱寄出」。";
+        status.textContent = "線上送出沒有成功（" + ((err && err.name === "AbortError") ? "連線逾時" : (err && err.message) || "未知原因") + "）。可以再試一次，或按「改用信箱寄出」。";
         var body = Object.keys(f).map(function (k) { return k + "：" + f[k]; }).join("\n");
         fallback.setAttribute("href", "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body));
         fallback.hidden = false;

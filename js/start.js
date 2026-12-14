@@ -214,7 +214,8 @@
         fetch("https://formsubmit.co/ajax/" + encodeURIComponent(profile.email), {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: (window.AbortController ? (function () { var c = new AbortController(); setTimeout(function () { c.abort(); }, 20000); return c.signal; })() : undefined)
         }).then(function (r) { return r.json(); }).then(function (d) {
           if (d && (d.success === true || d.success === "true")) {
             body.textContent = "";
@@ -222,10 +223,10 @@
             body.appendChild(el("p", { cls: "wz-hint", text: "侑良收到後會先為你製作 1 分鐘的試聽。請把下面這個專屬網址存起來，做好了會出現在這裡。" }));
             body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
             body.appendChild(el("p", { cls: "note" }, [el("a", { text: "回首頁", attrs: { href: "index.html" } })]));
-          } else { throw new Error("fail"); }
-        }).catch(function () {
+          } else { throw new Error((d && d.message) || "fail"); }
+        }).catch(function (err) {
           send.disabled = false; send.textContent = "再試一次";
-          status.textContent = "線上送出沒有成功。你可以再試一次，或按「改用信箱寄出」（會開啟你的信箱），也可以「複製內容」貼給我們。";
+          status.textContent = "線上送出沒有成功（" + ((err && err.name === "AbortError") ? "連線逾時" : (err && err.message) || "未知原因") + "）。你可以再試一次，或按「改用信箱寄出」（會開啟你的信箱），也可以「複製內容」貼給我們。";
           mail.hidden = false;
         });
       });
