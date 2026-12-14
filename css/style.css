@@ -261,3 +261,5 @@ a { color: var(--accent); }
 .loc h3 { margin: 0 0 6px; font-size: 1.1rem; }
 .loc p { margin: 0 0 6px; }
 .loc-addr { margin: 0 0 6px; }
+
+.teaching-note { margin: 36px 0 8px; max-width: 40em; font-size: 1.05rem; }

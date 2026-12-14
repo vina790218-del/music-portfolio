@@ -479,6 +479,10 @@
     guard("locations-body", function (c) {
       if (locations.__error) throw new Error(locations.__error);
       renderLocations(c, locations);
+      if (!profile.__error && profile.teachingNote) {
+        c.appendChild(el("p", { cls: "teaching-note", text: profile.teachingNote }));
+        c.appendChild(el("p", { cls: "note" }, [el("a", { text: "私訊詢問 →", attrs: { href: "#contact" } })]));
+      }
     });
   });
 })();

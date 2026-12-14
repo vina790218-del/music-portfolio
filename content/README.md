@@ -17,6 +17,7 @@
 | line | LINE 連結，沒有就留空字串 `""` |
 | youtubeChannelId | YouTube 頻道 ID（UC 開頭），影片區會顯示該頻道最新上傳 |
 | youtubeChannelUrl | YouTube 頻道網址 |
+| teachingNote | 教學地點下方的招生文字 |
 | contactNote | 聯絡區下方的備註 |
 | footer | 頁尾文字 |
 
