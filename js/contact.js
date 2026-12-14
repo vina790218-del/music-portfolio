@@ -115,11 +115,14 @@
       return f;
     }
 
-    [send, fallback].forEach(function (a) {
-      a.addEventListener("click", function () {
-        status.style.color = "var(--accent)";
-        status.textContent = "信件已開啟，內容都填好了，請在信件裡按「送出」。如果沒有開啟，請確認電腦有設定信件程式，或直接寄信到 "+ email +"。";
-      });
+    send.addEventListener("click", function () {
+      status.style.color = "var(--accent)";
+      status.textContent = "已嘗試開啟你的信件程式，內容都填好了，請在信件裡按「送出」。如果沒有跳出信件視窗，請改用網頁版 Gmail：";
+      status.appendChild(document.createElement("br"));
+      fallback.className = "button";
+      fallback.style.marginTop = "12px";
+      fallback.style.display = "inline-block";
+      status.appendChild(fallback);
     });
   }
 
