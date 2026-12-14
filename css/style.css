@@ -324,3 +324,5 @@ a { color: var(--accent); }
 
 .cf-inline { max-width: 640px; margin: 0 auto; padding: 0; }
 .guitar-note { text-align: center; }
+
+@media (hover: hover) and (pointer: fine) { .line-mobile-only { display: none; } }

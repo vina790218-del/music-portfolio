@@ -422,8 +422,9 @@
         attrs: { href: "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(profile.email) + "&su=" + encodeURIComponent("網站來信"), target: "_blank", rel: "noopener" }
       }));
     }
+    // 電腦已經直接顯示 QR code，所以只在手機（看不到 QR code）顯示 LINE 按鈕
     var lineBtn = window.LineQR && window.LineQR.make(profile, { primary: true });
-    if (lineBtn) actions.appendChild(lineBtn);
+    if (lineBtn) { lineBtn.className += " line-mobile-only"; actions.appendChild(lineBtn); }
     container.appendChild(actions);
     if (profile.lineQr && /^media\//.test(profile.lineQr)) {
       container.appendChild(el("figure", { cls: "contact-qr" }, [
