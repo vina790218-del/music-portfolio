@@ -100,6 +100,12 @@
     document.getElementById("brand").textContent = profile.studioName || profile.name;
     document.getElementById("footer-text").textContent = profile.footer || "";
     renderSocial(profile);
+    var cta = document.getElementById("hero-cta");
+    if (cta && profile.line && isSafeUrl(profile.line)) {
+      cta.setAttribute("href", profile.line);
+      cta.setAttribute("target", "_blank");
+      cta.setAttribute("rel", "noopener");
+    }
     var fig = document.getElementById("hero-photo");
     if (profile.heroPhoto && isSafeUrl(profile.heroPhoto)) {
       fig.textContent = "";
