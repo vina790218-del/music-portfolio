@@ -29,7 +29,7 @@
     { key: "type", label: "想學的吉他種類", options: ["民謠木吉他（自彈自唱、指彈）", "電吉他", "古典吉他", "還不確定，想聽老師建議"], req: true },
     { key: "level", label: "目前的吉他程度", options: ["完全零基礎", "略懂一點（會按幾個基本和弦）", "有基礎（學過半年以上）"], req: true },
     { key: "mode", label: "希望的上課方式", options: ["一對一實體課", "線上課程", "都可以"], req: true },
-    { key: "room", label: "想去的教室（實體課）", options: "ROOMS", req: false },
+    { key: "room", label: "教學地點", options: "ROOMS", req: false },
     { key: "time", label: "方便上課的時段（可複選）", options: ["平日白天", "平日晚上", "週六", "週日"], multi: true, req: true },
     { key: "gear", label: "目前有沒有吉他？", options: ["已經有", "還沒有，想請老師推薦"], req: false }
   ];
@@ -44,7 +44,7 @@
     box.appendChild(el("p", { cls: "note", text: "填寫以下資訊，能讓我最快為你安排合適的課程。" }));
 
     function group(q) {
-      var opts = q.options === "ROOMS" ? rooms.concat(["都可以"]) : q.options;
+      var opts = q.options === "ROOMS" ? rooms.concat(["指定地點", "都可以"]) : q.options;
       var wrap = el("div", { cls: "cf-group" }, [el("p", { cls: "cf-label", text: q.label + (q.req ? "" : "（選填）") })]);
       var pills = el("div", { cls: "wz-pills cf-pills" });
       opts.forEach(function (t) {
@@ -73,6 +73,8 @@
     var name = el("input", { cls: "wz-input", attrs: { type: "text", maxlength: "40", placeholder: "你的稱呼", "aria-label": "你的稱呼" } });
     var mail = el("input", { cls: "wz-input", attrs: { type: "email", maxlength: "80", placeholder: "Email（我會回信到這裡）", "aria-label": "Email" } });
     var line = el("input", { cls: "wz-input", attrs: { type: "text", maxlength: "60", placeholder: "LINE ID 或手機（選填）", "aria-label": "LINE ID 或手機" } });
+    var place = el("input", { cls: "wz-input", attrs: { type: "text", maxlength: "80", placeholder: "請寫下你指定的地點（例如：台北市大安區）", "aria-label": "指定地點" } });
+    place.hidden = true;
     var goal = el("textarea", { cls: "wz-input", attrs: { rows: "3", maxlength: "800", placeholder: "想學的歌、偶像或特別想問的問題（選填）", "aria-label": "想學的歌或問題" } });
     var status = el("p", { cls: "note wz-status" });
     var send = el("button", { cls: "button", text: "送出", attrs: { type: "button" } });
@@ -80,18 +82,21 @@
     fallback.hidden = true;
 
     [name, mail, line].forEach(function (i) { box.appendChild(i); });
-    QUESTIONS.forEach(function (q) { box.appendChild(group(q)); });
+    QUESTIONS.forEach(function (q) {
+      box.appendChild(group(q));
+      if (q.key === "room") box.appendChild(place);
+    });
     box.appendChild(el("div", { cls: "cf-group" }, [goal]));
     box.appendChild(status);
     box.appendChild(el("div", { cls: "cf-actions" }, [fallback, send]));
 
-    [name, mail, line, goal].forEach(function (i) { i.addEventListener("input", check); });
+    [name, mail, line, goal, place].forEach(function (i) { i.addEventListener("input", check); });
     function has(q) { var v = pick[q.key]; return Array.isArray(v) ? v.length > 0 : !!v; }
     function ok() {
       return name.value.trim() && /^\S+@\S+\.\S+$/.test(mail.value.trim()) &&
         QUESTIONS.every(function (q) { return !q.req || has(q); });
     }
-    function check() { send.disabled = !ok(); }
+    function check() { place.hidden = pick.room !== "指定地點"; send.disabled = !ok(); }
     check();
 
     function fields() {
@@ -100,6 +105,7 @@
         var v = pick[q.key];
         f[q.label.replace(/（.*?）/g, "")] = Array.isArray(v) ? v.join("、") : (v || "未填");
       });
+      if (pick.room === "指定地點") f["指定地點"] = place.value.trim() || "未填";
       f["想學的歌或問題"] = goal.value.trim() || "未填";
       return f;
     }
