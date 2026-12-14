@@ -256,8 +256,8 @@ a { color: var(--accent); }
 .listen-summary .cta-big { display: block; text-align: center; margin-top: 20px; }
 .listen-summary .note { text-align: center; margin-top: 12px; }
 
-/* 教學地點 */
-.loc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-.loc { background: var(--bg-card); border: 1px solid var(--line); padding: 20px 22px; border-radius: 2px; }
-.loc h3 { margin: 0 0 8px; color: var(--accent); }
+/* 教學地點（純文字，樣式比照聯絡區） */
+.loc-grid { display: grid; gap: 28px; }
+.loc h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.loc p { margin: 0 0 6px; }
 .loc-addr { margin: 0 0 6px; }

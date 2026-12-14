@@ -399,9 +399,7 @@
         })]));
       }
       if (Array.isArray(l.subjects) && l.subjects.length) {
-        var tags = el("div", { cls: "tags" });
-        l.subjects.forEach(function (t) { tags.appendChild(el("span", { cls: "tag", text: t })); });
-        card.appendChild(tags);
+        card.appendChild(el("p", { cls: "note", text: "教學項目：" + l.subjects.join("、") }));
       }
       if (l.hours) card.appendChild(el("p", { cls: "note", text: "上課時間：" + l.hours }));
       if (l.note) card.appendChild(el("p", { text: l.note }));
