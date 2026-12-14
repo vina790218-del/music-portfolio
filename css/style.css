@@ -266,3 +266,5 @@ a { color: var(--accent); }
 
 .wz-status { color: var(--error); }
 .wz-nav .button[hidden] { display: none; }
+
+.hero-teaching { max-width: 34em; margin: -12px 0 32px; color: var(--text); }

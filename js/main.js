@@ -97,6 +97,8 @@
     document.getElementById("hero-name").textContent = profile.name;
     document.getElementById("hero-role").textContent = profile.role || "";
     document.getElementById("hero-tagline").textContent = profile.tagline || "";
+    var tn = document.getElementById("hero-teaching");
+    if (tn && profile.teachingNote) { tn.textContent = profile.teachingNote; tn.hidden = false; }
     document.getElementById("brand").textContent = profile.studioName || profile.name;
     document.getElementById("footer-text").textContent = profile.footer || "";
     renderSocial(profile);
@@ -485,14 +487,6 @@
     guard("locations-body", function (c) {
       if (locations.__error) throw new Error(locations.__error);
       renderLocations(c, locations);
-      if (!profile.__error && profile.teachingNote) {
-        c.appendChild(el("p", { cls: "teaching-note", text: profile.teachingNote }));
-        var hasLine = profile.line && isSafeUrl(profile.line);
-        c.appendChild(el("p", { cls: "note" }, [el("a", {
-          text: hasLine ? "加入 LINE 官方帳號私訊詢問 →" : "私訊詢問 →",
-          attrs: hasLine ? { href: profile.line, target: "_blank", rel: "noopener" } : { href: "#contact" }
-        })]));
-      }
     });
   });
 })();
