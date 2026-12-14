@@ -301,7 +301,7 @@
         list.appendChild(el("dd", { text: answerText(s) }));
       });
       body.appendChild(list);
-      var send = el("a", { cls: "button", text: "寄出給侑良（開啟信箱）" });
+      var send = el("a", { cls: "button", text: "送出表單" });
       var mail = el("a", { cls: "button", text: "用 Gmail 寄出", attrs: { target: "_blank", rel: "noopener" } });
       var status = el("p", { cls: "note wz-status" });
       var copy = el("button", { cls: "button ghost", text: "複製內容", attrs: { type: "button" } });

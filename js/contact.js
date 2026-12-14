@@ -72,7 +72,7 @@
     place.hidden = true;
     var goal = el("textarea", { cls: "wz-input", attrs: { rows: "3", maxlength: "800", placeholder: "想學的歌、偶像或特別想問的問題（選填）", "aria-label": "想學的歌或問題" } });
     var status = el("p", { cls: "note wz-status" });
-    var send = el("a", { cls: "button", text: "寄出給侑良（開啟信箱）", attrs: { href: "#" } });
+    var send = el("a", { cls: "button", text: "送出表單", attrs: { href: "#" } });
     var fallback = el("a", { cls: "button", text: "用 Gmail 寄出", attrs: { href: "#", target: "_blank", rel: "noopener" } });
 
     [name, mail, line].forEach(function (i) { box.appendChild(i); });
