@@ -82,7 +82,7 @@
     });
     box.appendChild(el("div", { cls: "cf-group" }, [goal]));
     box.appendChild(status);
-    box.appendChild(el("div", { cls: "cf-actions" }, [fallback, send]));
+    box.appendChild(el("div", { cls: "cf-actions" }, [send]));
 
     [name, mail, line, goal, place].forEach(function (i) { i.addEventListener("input", check); });
     function has(q) { var v = pick[q.key]; return Array.isArray(v) ? v.length > 0 : !!v; }
@@ -118,7 +118,7 @@
     [send, fallback].forEach(function (a) {
       a.addEventListener("click", function () {
         status.style.color = "var(--accent)";
-        status.textContent = "信件已開啟，內容都填好了，請在信件裡按「送出」。如果沒有開啟，請改按另一顆。";
+        status.textContent = "信件已開啟，內容都填好了，請在信件裡按「送出」。如果沒有開啟，請確認電腦有設定信件程式，或直接寄信到 "+ email +"。";
       });
     });
   }
