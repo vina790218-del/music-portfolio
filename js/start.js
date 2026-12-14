@@ -188,7 +188,7 @@
       var update = {};
       var main = el("div", { cls: "wz-main" });
       if (s.type === "pills") {
-        var box = el("div", { cls: "wz-pills" });
+        var box = el("div", { cls: "wz-pills", attrs: { "data-multi": s.multi ? "1" : "0", role: s.multi ? "group" : "radiogroup" } });
         var opts = optionsOf(s);
         var other = el("input", { cls: "wz-input", attrs: { type: "text", maxlength: "40", placeholder: "請寫下來" } });
         other.hidden = true;
@@ -216,6 +216,7 @@
         var c0 = state.ans[s.key];
         if (!s.multi && c0 && opts.indexOf(c0) < 0) { other.hidden = false; other.value = c0; }
         main.appendChild(box); main.appendChild(other);
+        setTimeout(function () { var first = box.querySelector(".wz-pill.on") || box.querySelector(".wz-pill"); if (first && document.activeElement === document.body) first.focus({ preventScroll: true }); }, 0);
       } else if (s.type === "text" || s.type === "textarea") {
         var f = s.type === "text"
           ? el("input", { cls: "wz-input", attrs: { type: "text", maxlength: "80", placeholder: s.placeholder || "" } })
@@ -223,6 +224,7 @@
         f.value = state.ans[s.key] || "";
         f.addEventListener("input", function () { state.ans[s.key] = f.value; update.fn(); });
         main.appendChild(f);
+        setTimeout(function () { if (document.activeElement === document.body) f.focus({ preventScroll: true }); }, 0);
       } else if (s.type === "voice") {
         buildVoice(s, main, update);
       } else if (s.type === "contact") {
@@ -235,12 +237,13 @@
           inp.addEventListener("input", function () { c[k] = inp.value.trim(); update.fn(); });
           main.appendChild(inp);
         });
+        setTimeout(function () { var f1 = main.querySelector("input"); if (f1 && document.activeElement === document.body) f1.focus({ preventScroll: true }); }, 0);
       }
       body.appendChild(main);
       state.mode = "q";
       state.isTextarea = s.type === "textarea";
       body.appendChild(nav(s, update));
-      body.appendChild(el("p", { cls: "note wz-keyhint", text: s.type === "textarea" ? "按 Ctrl + Enter（Mac：⌘ + Enter）前往下一步" : "按 Enter 前往下一步" }));
+      body.appendChild(el("p", { cls: "note wz-keyhint", text: s.type === "textarea" ? "按 Ctrl + Enter（Mac：⌘ + Enter）前往下一步" : (s.type === "pills" ? (s.multi ? "用 ← → 移動，空白鍵選取，Enter 前往下一步" : "用 ← → 移動並選取，Enter 前往下一步") : "按 Enter 前往下一步") }));
     }
 
     function answerText(s) {
@@ -336,12 +339,26 @@
     }
 
     document.addEventListener("keydown", function (e) {
+      if (state.mode !== "q" || e.isComposing) return;
+      var t = e.target;
+      if (!t || t.tagName !== "BUTTON" || t.className.indexOf("wz-pill") < 0 || !t.parentNode) return;
+      var dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
+      if (!dir) return;
+      var pills = Array.prototype.slice.call(t.parentNode.querySelectorAll(".wz-pill"));
+      var i = pills.indexOf(t), n = pills[(i + dir + pills.length) % pills.length];
+      e.preventDefault();
+      n.focus();
+      if (t.parentNode.getAttribute("data-multi") !== "1") n.click(); // 單選：移動就是選取
+    });
+
+    document.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return; // 中文輸入法選字時的 Enter 不處理
       if (state.mode !== "q" || !state.next || state.next.disabled) return;
       var t = e.target, tag = t && t.tagName;
       if (tag === "TEXTAREA" && !(e.ctrlKey || e.metaKey)) return; // 長文字框：Enter 正常換行
       if (tag === "A") return;
       if (tag === "BUTTON" && t.className.indexOf("wz-pill") < 0) return;
+      if (tag === "BUTTON" && t.parentNode && t.parentNode.getAttribute("data-multi") !== "1" && t.className.indexOf(" on") < 0) return; // 單選：這個還沒選，Enter 就是選它
       e.preventDefault();
       state.next.click();
     });
