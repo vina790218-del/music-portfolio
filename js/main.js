@@ -397,7 +397,7 @@
         card.appendChild(el("p", { cls: "loc-addr", text: l.address }));
         card.appendChild(el("p", { cls: "work-links" }, [el("a", {
           text: "在 Google 地圖開啟",
-          attrs: { href: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.address), target: "_blank", rel: "noopener" }
+          attrs: { href: (l.mapUrl && /^https:\/\//.test(l.mapUrl)) ? l.mapUrl : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.address), target: "_blank", rel: "noopener" }
         })]));
       }
       if (Array.isArray(l.subjects) && l.subjects.length) {

@@ -153,6 +153,7 @@
 {
   "name": "教室名稱",
   "address": "完整地址（會產生「在 Google 地圖開啟」連結）",
+  "mapUrl": "https://maps.app.goo.gl/...（選填，Google 地圖的分享連結，有填就用它）",
   "subjects": ["吉他", "電貝斯"],
   "hours": "例如：週一至週五 14:00–21:00",
   "note": "補充說明，例如停車、捷運",
