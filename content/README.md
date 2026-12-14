@@ -124,10 +124,6 @@
 
 每個步驟一筆，照順序顯示。`type` 有四種：`pills`（點選，要有 `options` 清單，選項叫「其他」會多一格可以自己寫）、`text`（單行）、`textarea`（多行，`max` 是字數上限）、`contact`（聯絡資料，固定欄位）。`key` 是這一題的代號，每題不能重複。客人填完會看到摘要，按「寄出需求」開啟信箱把內容寄給 `profile.json` 的 email，內容不會存在網站上。
 
-## guitar.json（吉他教學預約 guitar.html）
-
-格式和 `start.json` 一樣，一題一頁。額外可用的欄位：`"multi": true`（可複選）、`"optional": true`（可略過）、`"showIf": { "key": "題目代號", "equals": "某個答案" }`（答案符合才出現，也可以用 `notEquals`）。選項裡寫 `"ROOMS"` 會自動換成「教學地點」裡的教室名稱。最上面的 `"kind": "guitar"` 不要改。
-
 ## listens/（客人的專屬試聽頁 listen.html?id=代號）
 
 客人在需求表單送出時，信裡會有一行「專屬試聽頁編號：xxxxxxxxxx」，客人當下就拿到對應的網址，那頁在做好之前會顯示「你的歌曲正在誕生」的等待頁，做好後每分鐘自動檢查並變成試聽頁。

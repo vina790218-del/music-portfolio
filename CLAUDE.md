@@ -16,7 +16,6 @@
 | `content/works.json` | 精選作品 |
 | `content/services.json` | 首頁的素人編曲服務簡介（**不寫價格**） |
 | `content/start.json` | 需求表單 `start.html`（專屬歌曲）的問題 |
-| `content/guitar.json` | 吉他教學預約表單 `guitar.html` 的問題 |
 | `content/listens/代號.json` | 客人專屬試聽頁 `listen.html?id=代號`（音檔放 `media/listens/`） |
 | `content/pricing.json` | 方案價格頁 `pricing.html`（方案、價格、流程；價格只放這裡） |
 | `content/locations.json` | 音樂教室教學地點（名稱、地址、教學項目、時間） |
