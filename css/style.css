@@ -319,3 +319,5 @@ a { color: var(--accent); }
 .line-box h2 { margin: 0 0 16px; }
 .line-qr { display: block; width: 240px; height: 240px; margin: 0 auto 12px; background: #fff; padding: 10px; border-radius: 4px; }
 .cf-actions .button[data-line] { margin-right: auto; }
+
+.line-box .cf-close { z-index: 2; width: 44px; height: 44px; top: 4px; right: 4px; font-size: 2rem; }

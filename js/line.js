@@ -32,8 +32,8 @@
     dlg.textContent = "";
     var close = el("button", { cls: "cf-close", text: "×", attrs: { type: "button", "aria-label": "關閉" } });
     close.addEventListener("click", function () { dlg.close(); });
-    dlg.appendChild(close);
     var box = el("div", { cls: "line-box" });
+    box.appendChild(close);
     box.appendChild(el("h2", { text: "用 LINE 聯絡我" }));
     if (profile.lineQr && /^media\//.test(profile.lineQr)) {
       box.appendChild(el("img", { cls: "line-qr", attrs: { src: profile.lineQr, alt: "LINE 加好友 QR code" } }));
