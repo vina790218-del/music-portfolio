@@ -292,3 +292,16 @@ a { color: var(--accent); }
 .wz-top[hidden], .wz-bar[hidden] { display: none; }
 
 .wz-keyhint { text-align: center; margin-top: 16px; }
+
+/* 錄音 / 上傳聲音 */
+.wz-voice-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+.wz-voice-actions .button { border: 1px solid var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.wz-rec { background: #c0392b; border-color: #c0392b !important; color: #fff; }
+.wz-voice-preview { text-align: center; margin: 16px 0; }
+.wz-voice-preview[hidden] { display: none; }
+.wz-voice-preview audio { width: 100%; margin-bottom: 12px; }
+.wz-voice-preview .button { border: 1px solid var(--accent); font: inherit; cursor: pointer; }
+.wz-consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-top: 16px; cursor: pointer; }
+.wz-consent input { margin-top: 5px; }
+.wz-clip { text-align: center; margin: 20px 0; }
+.wz-clip .button { display: inline-block; }

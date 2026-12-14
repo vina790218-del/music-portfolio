@@ -105,6 +105,14 @@
       ]
     },
     {
+      "key": "voice_clip",
+      "type": "voice",
+      "optional": true,
+      "question": "想讓歌曲用你自己的聲音嗎？",
+      "hint": "錄一小段你的聲音，隨便講什麼話都行（約 10 到 30 秒），也可以直接上傳音檔。不想錄可以略過。",
+      "consentText": "這是我本人的聲音，或已取得本人同意，僅用於製作我的這首歌。"
+    },
+    {
       "key": "contact",
       "type": "contact",
       "question": "最後，怎麼聯絡你？",

@@ -64,6 +64,7 @@
     }
 
     function valid(s) {
+      if (s.type === "voice") { var vc = state.ans[s.key]; return !vc || !!vc.consent; }
       if (s.optional) return true;
       var v = state.ans[s.key];
       if (s.type === "contact") return v && v.name && (v.email || v.line);
@@ -86,6 +87,96 @@
       update.fn();
       state.next = next;
       return row;
+    }
+
+    function extOf(type) {
+      if (/mp4|m4a|aac/.test(type)) return "m4a";
+      if (/ogg/.test(type)) return "ogg";
+      if (/mpeg|mp3/.test(type)) return "mp3";
+      if (/wav/.test(type)) return "wav";
+      return "webm";
+    }
+    function fmtSec(n) { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ":" + ("0" + (n % 60)).slice(-2); }
+    var MAX_SEC = 60, MAX_MB = 10;
+
+    function setClip(key, blob, label, filename) {
+      var old = state.ans[key];
+      if (old && old.url) URL.revokeObjectURL(old.url);
+      state.ans[key] = blob ? { blob: blob, url: URL.createObjectURL(blob), label: label, filename: filename, consent: old ? old.consent : false } : null;
+    }
+
+    function buildVoice(s, main, update) {
+      var key = s.key;
+      var status = el("p", { cls: "note" });
+      function say(t, bad) { status.textContent = t; status.style.color = bad ? "var(--error)" : "var(--accent)"; }
+      var audio = el("audio", { attrs: { controls: "", preload: "metadata" } });
+      var recBtn = el("button", { cls: "button", text: "● 開始錄音", attrs: { type: "button" } });
+      var fileInput = el("input", { attrs: { type: "file", accept: "audio/*", hidden: "" } });
+      var upBtn = el("button", { cls: "button ghost", text: "上傳音檔", attrs: { type: "button" } });
+      var clearBtn = el("button", { cls: "button ghost", text: "刪除，重新錄製", attrs: { type: "button" } });
+      var consentBox = el("input", { attrs: { type: "checkbox", id: "wz-consent" } });
+      var consent = el("label", { cls: "wz-consent", attrs: { "for": "wz-consent" } }, [consentBox, el("span", { text: s.consentText || "這是我本人的聲音，或已取得本人同意，僅用於製作我的這首歌。" })]);
+      var preview = el("div", { cls: "wz-voice-preview" }, [audio, clearBtn, consent]);
+      var recorder = null, chunks = [], timer = null, startedAt = 0, stream = null;
+
+      function refresh() {
+        var vc = state.ans[key];
+        preview.hidden = !vc;
+        if (vc) { audio.src = vc.url; consentBox.checked = !!vc.consent; }
+        if (update.fn) update.fn();
+      }
+      function stopTracks() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
+      function finish() {
+        clearInterval(timer);
+        recBtn.textContent = "● 開始錄音"; recBtn.className = "button";
+        stopTracks();
+        var type = (recorder && recorder.mimeType) || "audio/webm";
+        var blob = new Blob(chunks, { type: type });
+        var secs = (Date.now() - startedAt) / 1000;
+        recorder = null;
+        if (blob.size > MAX_MB * 1024 * 1024) { say("錄音檔太大，請縮短一點再錄。", true); return; }
+        setClip(key, blob, "錄音 " + fmtSec(secs), "我的聲音." + extOf(type));
+        say("錄好了，可以按播放聽聽看。不滿意可以刪除重錄。");
+        refresh();
+      }
+      recBtn.addEventListener("click", function () {
+        if (recorder) { recorder.stop(); return; }
+        if (!navigator.mediaDevices || !window.MediaRecorder) { say("這個瀏覽器無法直接錄音，請改用「上傳音檔」。", true); return; }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+          stream = st; chunks = [];
+          recorder = new MediaRecorder(st);
+          recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+          recorder.onstop = finish;
+          recorder.start();
+          startedAt = Date.now();
+          recBtn.className = "button wz-rec";
+          recBtn.textContent = "■ 停止錄音　0:00";
+          say("錄音中，隨便講什麼話都可以。最長 " + MAX_SEC + " 秒。");
+          timer = setInterval(function () {
+            var sec = (Date.now() - startedAt) / 1000;
+            recBtn.textContent = "■ 停止錄音　" + fmtSec(sec);
+            if (sec >= MAX_SEC && recorder) recorder.stop();
+          }, 250);
+        }).catch(function () { say("無法使用麥克風。請在瀏覽器允許麥克風權限，或改用「上傳音檔」。", true); });
+      });
+      upBtn.addEventListener("click", function () { fileInput.click(); });
+      fileInput.addEventListener("change", function () {
+        var f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        if (f.type && f.type.indexOf("audio") !== 0) { say("請選擇音檔（例如 mp3、m4a、wav）。", true); return; }
+        if (f.size > MAX_MB * 1024 * 1024) { say("檔案超過 " + MAX_MB + " MB，請選小一點的檔案。", true); return; }
+        setClip(key, f, "上傳：" + f.name, f.name);
+        say("已選好音檔，可以按播放聽聽看。");
+        fileInput.value = ""; refresh();
+      });
+      clearBtn.addEventListener("click", function () { setClip(key, null); say(""); refresh(); });
+      consentBox.addEventListener("change", function () { if (state.ans[key]) state.ans[key].consent = consentBox.checked; if (update.fn) update.fn(); });
+
+      main.appendChild(el("div", { cls: "wz-voice-actions" }, [recBtn, upBtn, fileInput]));
+      main.appendChild(status);
+      main.appendChild(preview);
+      main.appendChild(el("p", { cls: "note", text: "這一步可以略過。你的聲音檔案不會經過網站，錄好後請下載，用 Email 傳給侑良。" }));
+      refresh();
     }
 
     function show() {
@@ -132,6 +223,8 @@
         f.value = state.ans[s.key] || "";
         f.addEventListener("input", function () { state.ans[s.key] = f.value; update.fn(); });
         main.appendChild(f);
+      } else if (s.type === "voice") {
+        buildVoice(s, main, update);
       } else if (s.type === "contact") {
         var c = state.ans[s.key] = state.ans[s.key] || {};
         var defs = { name: ["你的稱呼", "text"], email: ["Email", "email"], line: ["LINE ID 或手機（選填，Email 擇一即可）", "text"], deadline: ["希望的交件時間（選填）", "text"] };
@@ -147,11 +240,12 @@
       state.mode = "q";
       state.isTextarea = s.type === "textarea";
       body.appendChild(nav(s, update));
-      body.appendChild(el("p", { cls: "note wz-keyhint", text: s.type === "textarea" ? "按 Enter 前往下一步（要換行請按 Shift + Enter）" : "按 Enter 前往下一步" }));
+      body.appendChild(el("p", { cls: "note wz-keyhint", text: s.type === "textarea" ? "按 Ctrl + Enter（Mac：⌘ + Enter）前往下一步" : "按 Enter 前往下一步" }));
     }
 
     function answerText(s) {
       var v = state.ans[s.key];
+      if (s.type === "voice") return v ? "有（" + (v.label || "音檔") + "；音檔不會經過網站，客人會另外傳送給你）" : "未提供";
       if (s.type === "contact") {
         v = v || {};
         return [v.name, v.email, v.line ? "LINE／手機 " + v.line : "", v.deadline ? "交件：" + v.deadline : ""].filter(Boolean).join("　");
@@ -220,6 +314,17 @@
       back.addEventListener("click", function () { state.i = steps().length - 1; show(); });
       body.appendChild(el("div", { cls: "wz-nav wz-end" }, [back, copy, send, mail]));
       body.appendChild(status);
+      var clipKeys = allSteps.filter(function (x) { return x.type === "voice" && state.ans[x.key]; });
+      function clipBlock() {
+        var box = el("div", { cls: "wz-clip" });
+        clipKeys.forEach(function (x) {
+          var vc = state.ans[x.key];
+          box.appendChild(el("p", { cls: "note", text: "你提供了自己的聲音（" + vc.label + "）。音檔不會經過網站，請下載後，用 Email 傳給侑良" + (profile.email ? "：" + profile.email : "") + "。" }));
+          box.appendChild(el("a", { cls: "button ghost", text: "下載我的聲音檔", attrs: { href: vc.url, download: vc.filename || "我的聲音" } }));
+        });
+        return box;
+      }
+      if (clipKeys.length) body.appendChild(clipBlock());
       if (kind === "song") {
         body.appendChild(el("p", { cls: "note", text: "送出後，這是你的專屬試聽頁，請先存起來，做好了會出現在這裡：" }));
         body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
@@ -251,6 +356,7 @@
             body.appendChild(el("h1", { cls: "wz-q", text: cfg.successTitle || "已送出！" }));
             body.appendChild(el("p", { cls: "wz-hint", text: cfg.successText || "我收到後會盡快回覆你。" }));
             if (kind === "song") body.appendChild(el("p", { cls: "note wz-link" }, [el("a", { text: listenUrl, attrs: { href: listenUrl } })]));
+            if (clipKeys.length) body.appendChild(clipBlock());
             body.appendChild(el("p", { cls: "note" }, [el("a", { text: "回首頁", attrs: { href: "index.html" } })]));
           } else { throw new Error((d && d.message) || "fail"); }
         }).catch(function (err) {
@@ -266,7 +372,7 @@
       if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return; // 中文輸入法選字時的 Enter 不處理
       if (state.mode !== "q" || !state.next || state.next.disabled) return;
       var t = e.target, tag = t && t.tagName;
-      if (tag === "TEXTAREA" && e.shiftKey) return; // Shift + Enter 換行
+      if (tag === "TEXTAREA" && !(e.ctrlKey || e.metaKey)) return; // 長文字框：Enter 正常換行
       if (tag === "A") return;
       if (tag === "BUTTON" && t.className.indexOf("wz-pill") < 0) return;
       e.preventDefault();
