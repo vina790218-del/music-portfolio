@@ -45,6 +45,7 @@
 
   function guard(containerId, fn) {
     var container = document.getElementById(containerId);
+    if (!container) return; // 這個頁面沒有這個區塊就略過
     try {
       fn(container);
     } catch (e) {
@@ -94,14 +95,15 @@
   // ---------- 各區塊 ----------
   function renderHero(profile) {
     requireFields(profile, ["name"], "profile.json");
+    document.getElementById("brand").textContent = profile.studioName || profile.name;
+    document.getElementById("footer-text").textContent = profile.footer || "";
+    renderSocial(profile);
+    if (!document.getElementById("hero-name")) return; // 獲獎經歷等分頁沒有首頁主視覺
     document.getElementById("hero-name").textContent = profile.name;
     document.getElementById("hero-role").textContent = profile.role || "";
     document.getElementById("hero-tagline").textContent = profile.tagline || "";
     var tn = document.getElementById("hero-teaching");
     if (tn && profile.teachingNote) { tn.textContent = profile.teachingNote; tn.hidden = false; }
-    document.getElementById("brand").textContent = profile.studioName || profile.name;
-    document.getElementById("footer-text").textContent = profile.footer || "";
-    renderSocial(profile);
     var fig = document.getElementById("hero-photo");
     if (profile.heroPhoto && isSafeUrl(profile.heroPhoto)) {
       fig.textContent = "";
@@ -456,9 +458,9 @@
     };
 
     if (profile.__error) {
-      [ids.about, ids.videos, ids.contact].forEach(function (c) { showError(c, profile.__error); });
+      [ids.about, ids.videos, ids.contact].forEach(function (c) { if (c) showError(c, profile.__error); });
     } else {
-      try { renderHero(profile); } catch (e) { showError(ids.hero, e.message); }
+      try { renderHero(profile); } catch (e) { if (ids.hero) showError(ids.hero, e.message); }
       guard("about-body", function (c) { renderAbout(c, profile); });
       guard("videos-body", function (c) {
         if (videos.__error) throw new Error(videos.__error);
