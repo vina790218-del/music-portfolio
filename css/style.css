@@ -148,8 +148,8 @@ a { color: var(--accent); }
 .about-text p { max-width: 40em; margin: 0 0 1em; }
 .about-text .button { margin-top: 8px; }
 @media (max-width: 720px) {
-  .about-grid { grid-template-columns: 1fr; gap: 28px; }
-  .portrait { min-height: 0; max-width: 320px; aspect-ratio: 3 / 4; }
+  .about-grid { grid-template-columns: 1fr; gap: 28px; align-items: start; }
+  .portrait { min-height: 0; width: 100%; max-width: 320px; aspect-ratio: 3 / 4; align-self: start; }
 }
 .contact-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .note { color: var(--muted); font-size: .92rem; }
