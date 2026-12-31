@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vina790218-del.github.io/music-portfolio/sitemap.xml
